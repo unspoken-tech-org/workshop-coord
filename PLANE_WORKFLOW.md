@@ -20,10 +20,7 @@ Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
 - **Labels:**
   - Repositório: `backend`, `frontend`, `e2e`, `infra`
   - Controle: `human-gate`, `spike`
-- **Estimate (Categorias de dificuldade):**
-  - `Easy` → modelos rápidos/econômicos
-  - `Medium` → modelo padrão
-  - `Hard` → modelo mais capaz **ou** quebrar em itens menores antes de executar
+- **Estimate (Categorias de dificuldade):** `Easy`, `Medium`, `Hard` — o mapeamento de provider/modelo por dificuldade vive em [MODEL_ROUTING.md](./MODEL_ROUTING.md).
 
 ## 3. Ciclo de 4 Fases
 
@@ -31,7 +28,9 @@ Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
 2. **Quebra em Work Items:** revalidar o PRD contra a `main`, criar Work Items com label de repo, Estimate, *Pronto quando* verificável e relações `Blocked by`.
 3. **Orquestração:**
    - Consultar via MCP itens do Module em `Todo` cujos `Blocked by` estejam `Done`.
-   - Delegar itens independentes em paralelo (em worktrees/sub-branches separados).
+   - Delegar itens independentes em paralelo (em worktrees/sub-branches separados), escolhendo provider/modelo conforme [MODEL_ROUTING.md](./MODEL_ROUTING.md).
+   - **Higiene de worktrees:** remover cada worktree assim que o commit e o push da sub-branch forem concluídos, evitando worktrees empilhadas.
+   - **Escrita exclusiva do Orquestrador no Plane:** apenas o Agente Orquestrador altera status, vincula PRs, comenta decisões ou cria/edita Work Items no Plane. Subagentes apenas executam o escopo técnico e devolvem ao Orquestrador: link do PR/branch, status dos testes/CI, indicação de migration Flyway e eventuais desvios ou `human-gate`.
    - Passar ao subagente apenas: o Work Item, o repo alvo e o trecho relevante do PRD.
    - Mover para `In Progress` ao começar. Em caso de divergência ou `human-gate`, parar, comentar no item e acionar o usuário.
 4. **Fechamento:** vincular PR com `WORKS-<id>`, validar *Pronto quando*, mover para `Human Gate / Review` (quando aplicável) e `Done`. Registrar mudanças de decisão no comentário e na Page do PRD.

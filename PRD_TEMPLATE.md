@@ -10,7 +10,8 @@
 > Qual problema estamos resolvendo e por que agora? (2–5 linhas)
 
 ## 2. Regras de Negócio e Contratos
-> Endpoints, payloads, estados, validações, regras de permissão, impactos em banco/Flyway (indicar se há *expand/contract*).
+> Endpoints, payloads, estados, validações, regras de permissão, impactos em banco/Flyway.
+> - **Compatibilidade API → Front:** a API sempre sobe primeiro; manter contrato **aditivo** compatível com o Front 1 versão atrás. Se houver mudança incompatível, explicitar o plano de *expand/contract* (com Work Item de *expand* separado).
 
 ## 3. Fora de Escopo
 > O que explicitamente **não** será feito neste Module.
