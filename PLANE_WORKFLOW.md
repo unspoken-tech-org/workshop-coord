@@ -24,7 +24,7 @@ Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
 
 ## 3. Ciclo de 4 Fases
 
-1. **PRD na Page:** criar Page seguindo [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) + Module correspondente.
+1. **PRD na Page (`human-gate`):** redigir o rascunho do PRD seguindo [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) e apresentá-lo ao usuário para revisão; **nunca publicar a Page nem criar o Module no Plane antes da aprovação explícita do usuário**. Somente após aprovado, criar a Page e o Module correspondente no Plane.
 2. **Quebra em Work Items:** revalidar o PRD contra a `main`, criar Work Items com label de repo, Estimate, *Pronto quando* verificável e relações `Blocked by`.
 3. **Orquestração:**
    - Consultar via MCP itens do Module em `Todo` cujos `Blocked by` estejam `Done`.

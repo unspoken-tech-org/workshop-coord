@@ -25,5 +25,5 @@ Não carregue estes arquivos por padrão; leia apenas o necessário para a taref
 
 1. **Código atual na `main` sempre vence** qualquer documento, Page ou Work Item desatualizado. Revalide antes de implementar.
 2. **Economia de contexto:** leia apenas o escopo da tarefa atual. Ao delegar para subagentes, passe apenas o Work Item, o repositório alvo e o trecho relevante do PRD.
-3. **Portão humano (`human-gate`):** nunca avance sem confirmação explícita do usuário em validações de QA, merges para `main`/`release/*`, criação de tags `v*`, deploys de PRD ou decisões de produto/visuais.
+3. **Portão humano (`human-gate`):** nunca avance sem confirmação explícita do usuário em publicação de PRDs no Plane, validações de QA, merges para `main`/`release/*`, criação de tags `v*`, deploys de PRD ou decisões de produto/visuais.
 4. **Plane é a fonte única de estado:** mantenha `In Progress`, `Human Gate / Review`, `Done` e comentários de decisão atualizados via MCP. Se não houver Work Item associado à tarefa, pergunte antes de criar.
