@@ -1,6 +1,6 @@
 # Política de Git, PRs e Deploys
 
-Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-maestro` e `workshop-infra` será definida posteriormente)*.
+Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-maestro` e `workshop-infra` será definida posteriormente; o workflow `plane-close-on-merge.yml` já está presente nos quatro repos e só age em PRs para `feature/**`)*.
 
 ## 1. Branches e PRs
 
@@ -12,8 +12,8 @@ Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-m
 | **Hotfix com `main` suja** | `fix/WORKS-<id>-<slug>` (a partir de `release/X.Y`) | PR para `release/X.Y` → tag patch → PR de volta na `main` | **Humano** |
 
 ### Permissões e Convenções de PR
-- **Título do PR:** usar `<type>(WORKS-<id>): <descrição curta>` (ex.: `feat(WORKS-12): adicionar filtro por status`) para vincular automaticamente GitHub ↔ Plane.
-- **Permitido ao agente:** abrir PRs, rodar CI e **mergear sub-PRs que não apontem para `main` nem `release/*`** (com CI verde).
+- **Título do PR:** usar `<type>(WORKS-<id>): <descrição curta>` (ex.: `feat(WORKS-12): adicionar filtro por status`) para vincular automaticamente GitHub ↔ Plane. Ao mergear um sub-PR em `feature/**`, o workflow `plane-close-on-merge.yml` move os `WORKS-<id>` do título/branch para `Done` e comenta o link do PR (secret `PLANE_API_KEY`).
+- **Permitido ao agente:** abrir PRs, rodar CI e **mergear sub-PRs que não apontem para `main` nem `release/*`** (com CI verde), somente após o fechamento do Work Item no Plane estar registrado. Sub-PRs de itens `human-gate` são mergeados pelo usuário.
 - **Proibido sem pedido explícito:** mergear PRs para `main` ou `release/*`, criar/mover/apagar tags `v*`, disparar deploy de **PRD**.
 
 ## 2. Múltiplos Modules em Paralelo
@@ -37,9 +37,10 @@ Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-m
 4. **Produção (Humano):**
    - **API:** tag `vX.Y.Z` na `main` → `deploy-api-prod.yml` (exige: tag em `main`/`release/*`, `ci.yml` verde, aprovação no Environment `production`, e `allow_migrations=true` se houver Flyway).
    - **Front:** tag `vX.Y.Z` na `main` (com API já em PRD) → publica `/releases/latest`.
-5. **Fechamento no Plane:** marcar Work Items/Module como `Done` e registrar a tag no comentário.
+5. **Fechamento no Plane:** os Work Items do Module já fecham no merge dos sub-PRs; marcar o **Module** como `Done`, conferir itens `human-gate` pendentes e registrar a tag no comentário.
 
 ## 4. Regras de Segurança de Release
 
-- **Migrations são forward-only:** sempre avisar explicitamente no PR e no release quando houver migration Flyway.
+- **Migrations em Modules não publicados em PRD:** enquanto o Module ainda não foi para produção, ajustes de schema devem **alterar a migration já existente** do Module em vez de criar novas migrations incrementais.
+- **Migrations em PRD são forward-only:** uma vez aplicada em produção, nunca alterar migration publicada; sempre avisar explicitamente no PR e no release quando houver migration Flyway.
 - **Expand/Contract:** quando um Module exigir deploy intermediário, o Work Item de *expand* sai como PR separado direto para `main`, sobe para PRD, e só depois o restante do Module entra.
