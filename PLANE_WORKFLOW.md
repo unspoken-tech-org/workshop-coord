@@ -20,6 +20,7 @@ Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
 - **Labels:**
   - Repositório: `backend`, `frontend`, `e2e`, `infra`
   - Controle: `human-gate`, `spike`
+  - Agente (`<harness>:<modelo>`): `opencode:deepseek-v4.1`, `claude-code:opus-5.5`, `antigravity:gemini-4-neon` (indica o agente principal que executou o Work Item)
 - **Estimate (Categorias de dificuldade):** `Easy`, `Medium`, `Hard` — o mapeamento de provider/modelo por dificuldade vive em [MODEL_ROUTING.md](./MODEL_ROUTING.md).
 
 ## 3. Ciclo de 4 Fases
@@ -33,4 +34,17 @@ Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
    - **Escrita exclusiva do Orquestrador no Plane:** apenas o Agente Orquestrador altera status, vincula PRs, comenta decisões ou cria/edita Work Items no Plane. Subagentes apenas executam o escopo técnico e devolvem ao Orquestrador: link do PR/branch, status dos testes/CI, indicação de migration Flyway e eventuais desvios ou `human-gate`.
    - Passar ao subagente apenas: o Work Item, o repo alvo e o trecho relevante do PRD.
    - Mover para `In Progress` ao começar. Em caso de divergência ou `human-gate`, parar, comentar no item e acionar o usuário.
-4. **Fechamento:** vincular PR com `WORKS-<id>`, validar *Pronto quando*, mover para `Human Gate / Review` (quando aplicável) e `Done`. Registrar mudanças de decisão no comentário e na Page do PRD.
+4. **Fechamento:** vincular PR com `WORKS-<id>`, aplicar a label `<harness>:<modelo>` do agente principal, registrar o comentário padronizado de execução (e de revisão, se houver outro agente revisor), validar *Pronto quando*, mover para `Human Gate / Review` (quando aplicável) e `Done`. Registrar mudanças de decisão no comentário e na Page do PRD.
+
+## 4. Template de Comentário de Execução
+
+Ao concluir a execução ou revisão de um Work Item, o Orquestrador registra:
+
+```markdown
+### Registro de Execução
+- **Papel:** Execução *(ou Revisão / Spike)*
+- **Harness:** `opencode` *(ou `claude-code`, `antigravity`)*
+- **Modelo:** `deepseek v4.1 flash 1017` (`effort: max`)
+- **Branch / PR:** `<branch>` (#<numero>)
+- **Resumo:** <resumo objetivo do que foi entregue ou revisado>
+```
