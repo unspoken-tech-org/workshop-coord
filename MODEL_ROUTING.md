@@ -7,11 +7,12 @@ Mapeamento usado pelo **Agente Orquestrador** ao delegar Work Items conforme o c
 | **`Easy`** | `opencode` | `deepseek v4.1 flash 1017` | `high` | `opencode:deepseek-v4.1` | Tarefas mecânicas, CRUD simples, ajustes pontuais |
 | **`Medium`** | `opencode` | `deepseek v4.1 flash 1017` | `max` | `opencode:deepseek-v4.1` | Features padrão, integrações, testes |
 | **`Hard`** | `claude-code` | `opus 5.5` | `medium` | `claude-code:opus-5.5` | Arquitetura, migrations complexas, regras críticas — avaliar quebra em itens menores antes de delegar |
-| **Orquestração / Direto** | `antigravity` | `gemini-4-neon` | — | `antigravity:gemini-4-neon` | Spikes leves, coordenação ou execução direta pelo orquestrador |
+| **Orquestração** | `antigravity` | `gemini-4-neon` | — | `antigravity:gemini-4-neon` | Apenas coordenação, documentação e atualização do Plane — **não executa Work Items nem Spikes**; delega tudo conforme o `Estimate` |
 
 ## Regras de Uso
 
 - Consultar este arquivo antes de delegar subagentes.
+- **Delegação obrigatória:** o Agente Orquestrador **não executa** Work Items (incluindo Spikes); ele delega toda execução técnica/pesquisa conforme o `Estimate` e mantém apenas a coordenação, documentação e escrita no Plane.
 - Se um modelo listado estiver indisponível ou sem cota, avisar o usuário antes de trocar.
 - Para tarefas de **revisão de código / segurança**, usar no mínimo o nível `Medium` (ou o mesmo nível da tarefa).
 - **Registro no Plane:** aplicar no Work Item a label `<harness>:<modelo>` do agente principal que executou a tarefa e registrar um comentário de execução padronizado (ver [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)). Se surgir um novo harness/modelo, criar a label correspondente antes de aplicá-la.
