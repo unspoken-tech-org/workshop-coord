@@ -13,6 +13,7 @@ Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-m
 
 ### Permissões e Convenções de PR
 - **Título do PR:** usar `<type>(WORKS-<id>): <descrição curta>` (ex.: `feat(WORKS-12): adicionar filtro por status`) para vincular automaticamente GitHub ↔ Plane. Ao mergear um sub-PR em `feature/**`, o workflow `plane-close-on-merge.yml` move os `WORKS-<id>` do título/branch para `Done` e comenta o link do PR (secret `PLANE_API_KEY`).
+- **E2E impactado (obrigatório em PRs de front/API):** seção no corpo do PR listando os flows do `e2e-maestro` afetados (identificadores `Semantics`, rotas, textos ou endpoints removidos/alterados, encontrados via `grep` em `e2e-maestro/flows`), ou `nenhum`. Não corrigir os flows no mesmo PR; o Orquestrador registra-os na task E2E do Module (ver [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)). Preferir manter identificadores existentes a renomeá-los.
 - **Permitido ao agente:** abrir PRs, rodar CI e **mergear sub-PRs que não apontem para `main` nem `release/*`** (com CI verde), somente após o fechamento do Work Item no Plane estar registrado. Sub-PRs de itens `human-gate` são mergeados pelo usuário.
 - **Proibido sem pedido explícito:** mergear PRs para `main` ou `release/*`, criar/mover/apagar tags `v*`, disparar deploy de **PRD**.
 
@@ -30,6 +31,7 @@ Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-m
 2. **Validação final em QA (1 vez por Module):**
    - **API:** `workflow_dispatch` em `deploy-api-qa.yml` apontando para `feature/<module-slug>` (sem necessidade de tag `-rc`).
    - **Front (opcional):** rodar localmente a partir de `feature/<module-slug>` apontando para a API de QA.
+   - **Pré-requisito:** task E2E do Module concluída (matriz E2E completa verde contra `feature/<module-slug>`).
    - **Human Gate:** validação manual em QA.
 3. **Merge na `main` (Humano):**
    - **API entra primeiro** (mantendo contrato aditivo compatível com o Front 1 versão atrás).

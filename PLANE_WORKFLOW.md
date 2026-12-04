@@ -27,6 +27,8 @@ Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
 
 1. **PRD na Page (`human-gate`):** redigir o rascunho do PRD seguindo [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) e apresentá-lo ao usuário para revisão; **nunca publicar a Page nem criar o Module no Plane antes da aprovação explícita do usuário**. Somente após aprovado, criar a Page e o Module correspondente no Plane.
 2. **Quebra em Work Items:** revalidar o PRD contra a `main`, criar Work Items com label de repo, Estimate, *Pronto quando* verificável e relações `Blocked by`.
+   - **Task E2E do Module:** criar junto um Work Item `Atualizar flows E2E — <module>` (label `e2e`). Ele é o inventário dos flows afetados: cada Work Item de front/API que declarar "E2E impactado" acrescenta os flows nele (comentário). É executado ao final do Module, com a `feature/**` estável, e fecha com a matriz E2E completa passando contra `feature/<module-slug>`. **Bloqueia o PR do Module para `main`.**
+   - **Exceção:** se a quebra afetar um flow usado para validar outro trabalho em andamento, corrigir imediatamente em PR próprio no `e2e-maestro`.
 3. **Orquestração:**
    - Consultar via MCP itens do Module em `Todo` cujos `Blocked by` estejam `Done`.
    - Delegar itens independentes em paralelo (em worktrees/sub-branches separados), escolhendo provider/modelo conforme [MODEL_ROUTING.md](./MODEL_ROUTING.md).
@@ -47,4 +49,6 @@ Ao concluir a execução ou revisão de um Work Item, o Orquestrador registra:
 - **Modelo:** `deepseek v4.1 flash 1017` (`effort: max`)
 - **Branch / PR:** `<branch>` (#<numero>)
 - **Resumo:** <resumo objetivo do que foi entregue ou revisado>
+- **Falhas de julgamento (revisão):** <falha → causa> *(ou `nenhuma`)*
+- **Sugestões de melhoria (revisão):** <arquivo: texto proposto> *(ou `nenhuma`)*
 ```

@@ -11,7 +11,10 @@ Mapeamento usado pelo **Agente Orquestrador** ao delegar Work Items conforme o c
 
 ## Regras de Uso
 
-- Consultar este arquivo antes de delegar subagentes.
+- Consultar este arquivo antes de delegar subagentes e montar o brief conforme [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md).
+- **Classificar como `Hard`** (ou quebrar em itens menores com escopo fechado) mudanças em concorrência/estado assíncrono, ciclo de vida de widgets, navegação ou estado global.
+- Modelos `Easy`/`Medium` executam decisões já tomadas no brief; não delegar a eles escolhas de arquitetura.
+- **Revisão obrigatória:** entregas de `Easy`/`Medium` são revisadas por um modelo `Hard` antes do `Human Gate / Review`.
 - **Delegação obrigatória:** o Agente Orquestrador **não executa** Work Items (incluindo Spikes), salvo quando o usuário pedir explicitamente; ele delega toda execução técnica/pesquisa conforme o `Estimate` e mantém a coordenação, documentação e escrita no Plane.
 - Se um modelo listado estiver indisponível ou sem cota, avisar o usuário antes de trocar.
 - Para tarefas de **revisão de código / segurança**, usar no mínimo o nível `Medium` (ou o mesmo nível da tarefa).
