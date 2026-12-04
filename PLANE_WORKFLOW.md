@@ -49,4 +49,6 @@ Ao concluir a execução ou revisão de um Work Item, o Orquestrador registra:
 - **Modelo:** `deepseek v4.1 flash 1017` (`effort: max`)
 - **Branch / PR:** `<branch>` (#<numero>)
 - **Resumo:** <resumo objetivo do que foi entregue ou revisado>
+- **Falhas de julgamento (revisão):** <falha → causa> *(ou `nenhuma`)*
+- **Sugestões de melhoria (revisão):** <arquivo: texto proposto> *(ou `nenhuma`)*
 ```
