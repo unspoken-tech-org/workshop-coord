@@ -18,6 +18,7 @@ Não carregue estes arquivos por padrão; leia apenas o necessário para a taref
 
 - **[PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)** — ler ao criar/refinar PRDs, quebrar Modules em Work Items ou orquestrar fila/dependências no Plane (`WORKS`).
 - **[MODEL_ROUTING.md](./MODEL_ROUTING.md)** — ler ao delegar subagentes para escolher provider/modelo conforme a dificuldade (`Estimate`) do Work Item.
+- **[DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md)** — ler ao escrever o brief de um subagente (estrutura, checklist de riscos, testes, relatório).
 - **[GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md)** — ler ao criar branches, abrir/mergear PRs, coordenar Modules em paralelo ou preparar deploys de QA/PRD.
 - **[PRD_TEMPLATE.md](./PRD_TEMPLATE.md)** — ler apenas ao redigir uma nova Page de PRD no Plane.
 - **[templates/](./templates/)** — fonte canônica de arquivos replicados nos repos (ex.: `plane-close-on-merge.yml`); ao alterar, copiar igual para o `.github/workflows/` de cada repo.
