@@ -25,7 +25,8 @@ Inclua os blocos que se aplicam; o subagente responde cada pergunta no relatóri
 - **Falha de rede/erro:** o valor anterior é mantido ou zerado? O usuário é avisado?
 - **Identidade vs conteúdo:** chaves, comparações e caches dependem de identidade de objeto (ex.: `hashCode` de lista) quando deveriam depender de conteúdo?
 - **Ciclo de vida:** assinaturas/listeners são cancelados no `dispose`? Há `setState`/notify após descarte?
-- **Contrato externo:** formato salvo na API, rotas e IDs de E2E continuam iguais?
+- **Contrato externo:** formato salvo na API e rotas continuam iguais?
+- **E2E impactado:** rodar `grep -rn` em `e2e-maestro/flows` pelos identificadores `Semantics`, rotas, textos e endpoints removidos/alterados. Listar os flows afetados (ou `nenhum`) no PR e no relatório. Não corrigir os flows neste item.
 
 ## 3. Testes
 
@@ -45,8 +46,9 @@ Inclua os blocos que se aplicam; o subagente responde cada pergunta no relatóri
 2. Arquivos alterados.
 3. Respostas do checklist de riscos.
 4. Testes adicionados, indicando quais falham sem a correção.
-5. Saída resumida dos comandos de validação.
-6. Última linha: `PR <URL completa>, head <SHA>, checks and reviews <estado>`.
+5. E2E impactado (flows afetados ou `nenhum`).
+6. Saída resumida dos comandos de validação.
+7. Última linha: `PR <URL completa>, head <SHA>, checks and reviews <estado>`.
 
 ## 6. Revisão
 
