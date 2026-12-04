@@ -28,11 +28,11 @@ Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-m
 ## 3. Fluxo de Deploy (QA e PRD)
 
 1. **Sub-PRs (`feature/<module-slug>`):** apenas CI automatizado (`ci.yml`). Sem deploy de QA por sub-PR.
-2. **Validação final em QA (1 vez por Module):**
-   - **API:** `workflow_dispatch` em `deploy-api-qa.yml` apontando para `feature/<module-slug>` (sem necessidade de tag `-rc`).
-   - **Front (opcional):** rodar localmente a partir de `feature/<module-slug>` apontando para a API de QA.
+2. **Validação final (1 vez por Module):**
    - **Pré-requisito:** task E2E do Module concluída (matriz E2E completa verde contra `feature/<module-slug>`).
-   - **Human Gate:** validação manual em QA.
+   - **Smoke de deploy em QA:** `workflow_dispatch` em `deploy-api-qa.yml` apontando para `feature/<module-slug>` (sem tag `-rc`). Conferir: run verde, Flyway validate OK, API healthy. QA usa dataset sintético (não restaura PRD), então serve só para validar o artefato (imagem, segredos, gateway, migrations), não o produto.
+   - **Human Gate:** validação manual dos critérios de aceite do PRD no ambiente **local** (o mesmo, similar a PRD, usado no E2E), com o Front a partir de `feature/<module-slug>`.
+   - **Migrations:** nunca editar uma migration já aplicada em QA; criar uma nova. Se acontecer, alinhar o banco de QA (schema + checksum no `flyway_schema_history`) antes do deploy.
 3. **Merge na `main` (Humano):**
    - **API entra primeiro** (mantendo contrato aditivo compatível com o Front 1 versão atrás).
    - **Front entra depois.**
