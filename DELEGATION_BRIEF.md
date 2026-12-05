@@ -22,10 +22,12 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 2. Para cada axioma aplicável, escrever **perguntas concretas** sobre os arquivos da tarefa.
 3. Escrever os **cenários de teste de aceite** (nome + comportamento esperado). Obrigatório: o subagente implementa até eles passarem e pode acrescentar outros.
 4. Preencher escopo (arquivos permitidos/proibidos), branch base/destino, comandos de validação e formato de relatório do template.
+5. **Primeiro passo do brief:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar código.
+6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <repo-front>` (sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
 
 ## 3. Revisão
 
-Entregas `Easy`/`Medium` são revisadas por modelo `Hard` antes do `Human Gate / Review`. O brief do revisor recebe o brief original e pede, além dos achados de código:
+Entregas `Easy`/`Medium` são revisadas por modelo `Hard` antes do `Human Gate / Review`. O brief do revisor recebe o brief original **e a saída de `e2e-impactado.sh` do PR** (confere se os flows listados foram registrados na task E2E do Module) e pede, além dos achados de código:
 
 **Falhas de julgamento** — só com evidência (achado concreto → decisão do modelo que levou a ele), classificadas por causa:
 
