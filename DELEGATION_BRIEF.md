@@ -25,9 +25,13 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 5. **Primeiro passo do brief:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar código.
 6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <repo-front>` (sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
 
-## 3. Revisão
+## 3. Revisão por onda
 
-Entregas `Easy`/`Medium` são revisadas por modelo `Hard` antes do `Human Gate / Review`. O brief do revisor recebe o brief original **e a saída de `e2e-impactado.sh` do PR** (confere se os flows listados foram registrados na task E2E do Module) e pede, além dos achados de código:
+Todos os sub-PRs concluídos de uma onda (`Easy`, `Medium` e `Hard`, com CI verde) são revisados **em lote por um modelo `Hard`** antes do merge em `feature/<module-slug>` (e antes do `Human Gate / Review`). Se a onda ultrapassar 3–4 PRs ou ~1.000 linhas de diff, dividir em 2 lotes (ex.: por repositório).
+
+- **Ambiente integrado local:** para cada repo com sub-PRs na onda, o revisor cria uma worktree temporária em detached HEAD (`git worktree add --detach <path> origin/feature/<module-slug>`), faz `git merge --no-ff` das sub-branches da onda e **remove a worktree** ao terminar. Se houver **2+ sub-PRs no mesmo repo**, roda build/testes uma única vez na worktree integrada (com 1 sub-PR, o CI do próprio PR já basta). Conflito de merge na montagem não é resolvido pelo revisor — vira achado da onda. O revisor **nunca** edita código para correção, não faz `push` e não mergeia no GitHub.
+- **Entrada do revisor:** lista de `(WORKS-<id>, PR URL, brief original, saída de e2e-impactado.sh)` de cada sub-PR da onda (confere se houve quebra acidental de contrato/`Semantics` que deva ser restaurada no próprio PR).
+- **Saída do revisor:** achados agrupados **por `WORKS-<id>` / PR** + seção **Cross-PR / Integração da onda** (incoerências entre PRs do lote, inclusive API ↔ Front) + as duas seções abaixo:
 
 **Falhas de julgamento** — só com evidência (achado concreto → decisão do modelo que levou a ele), classificadas por causa:
 
@@ -39,4 +43,4 @@ Entregas `Easy`/`Medium` são revisadas por modelo `Hard` antes do `Human Gate /
 | Verificável por máquina | script em `scripts/` |
 | Pontual | nada |
 
-**Sugestões de melhoria** — arquivo + texto proposto, ou `nenhuma`. O revisor não edita o `workshop-coord`: o coordenador registra no comentário de revisão do Work Item e propõe a mudança ao usuário quando a causa se repete ou é grave. Correções voltam ao agente com o mesmo brief + achados.
+**Sugestões de melhoria** — arquivo + texto proposto, ou `nenhuma`. O revisor não edita o `workshop-coord`: o coordenador registra no comentário de revisão de cada Work Item e propõe a mudança ao usuário quando a causa se repete ou é grave. PRs aprovados da onda já fecham no Plane e são mergeados em `feature/<module-slug>`; apenas os PRs com achados voltam ao agente com o mesmo brief + achados (**máx. 2 rodadas** em `Easy`/`Medium` — se persistir, escalar o item para `Hard`, ou `human-gate` se houver ambiguidade de requisito). A re-checagem pelo revisor `Hard` roda em sessão nova e valida **apenas os PRs corrigidos**, sem refazer o review da onda inteira.

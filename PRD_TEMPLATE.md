@@ -19,4 +19,5 @@
 ## 4. Critérios de Aceite Globais
 - [ ] Critério verificável 1
 - [ ] Critério verificável 2
+- [ ] Novos flows E2E necessários: `<listar fluxos críticos novos ou "nenhum">`
 - [ ] Validação manual em QA aprovada (`human-gate`)
