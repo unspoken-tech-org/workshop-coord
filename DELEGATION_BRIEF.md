@@ -14,7 +14,7 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 4. **Identidade é por conteúdo.** Chaves, comparações e caches não dependem de identidade de objeto. *Ex.: PR front#93, `ValueKey(phones.hashCode)`.*
 5. **Contrato externo é invariante salvo decisão explícita.** Formato salvo na API, rotas e identificadores usados por E2E não mudam sem estar no brief; mudança declarada vira "E2E impactado". *Ex.: PR front#94 removeu `body.badge.*` usados pelo flow f26.*
 6. **Comportamento só existe se um teste o prova.** Correção vem com teste que falha sem ela.
-7. **Decisão de arquitetura é do coordenador.** O brief entrega a decisão tomada; o subagente executa.
+7. **Decisão de arquitetura e layout/UX é do coordenador (aprovada pelo usuário).** O brief entrega a decisão tomada; o subagente executa — se encontrar lacuna visual relevante não coberta por `CONVENTIONS.md` ou pela referência do brief, para e sinaliza `human-gate` em vez de inventar.
 
 ## 2. Montagem do brief
 
@@ -30,7 +30,8 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 Todos os sub-PRs concluídos de uma onda (`Easy`, `Medium` e `Hard`, com CI verde) são revisados **em lote por um modelo `Hard`** antes do merge em `feature/<module-slug>` (e antes do `Human Gate / Review`). Se a onda ultrapassar 3–4 PRs ou ~1.000 linhas de diff, dividir em 2 lotes (ex.: por repositório).
 
 - **Ambiente integrado local:** para cada repo com sub-PRs na onda, o revisor cria uma worktree temporária em detached HEAD (`git worktree add --detach <path> origin/feature/<module-slug>`), faz `git merge --no-ff` das sub-branches da onda e **remove a worktree** ao terminar. Se houver **2+ sub-PRs no mesmo repo**, roda build/testes uma única vez na worktree integrada (com 1 sub-PR, o CI do próprio PR já basta). Conflito de merge na montagem não é resolvido pelo revisor — vira achado da onda. O revisor **nunca** edita código para correção, não faz `push` e não mergeia no GitHub.
-- **Entrada do revisor:** lista de `(WORKS-<id>, PR URL, brief original, saída de e2e-impactado.sh)` de cada sub-PR da onda (confere se houve quebra acidental de contrato/`Semantics` que deva ser restaurada no próprio PR).
+- **Entrada do revisor:** lista de `(WORKS-<id>, PR URL, brief original, saída de e2e-impactado.sh)` de cada sub-PR da onda (confere aderência aos axiomas, à especificação/referência visual do brief e se houve quebra acidental de contrato/`Semantics` que deva ser restaurada no próprio PR).
+- **Check visual da onda (Front):** quando a onda incluir mudanças visuais em `flutter-workshop-front`, capturar **prints das telas alteradas** (Desktop e Mobile, quando aplicável) na worktree integrada (ou via Flutter Web / preview) e apresentar ao usuário para validação visual antes do merge em `feature/<module-slug>`.
 - **Saída do revisor:** achados agrupados **por `WORKS-<id>` / PR** + seção **Cross-PR / Integração da onda** (incoerências entre PRs do lote, inclusive API ↔ Front) + as duas seções abaixo:
 
 **Falhas de julgamento** — só com evidência (achado concreto → decisão do modelo que levou a ele), classificadas por causa:
