@@ -13,9 +13,9 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 
 ### Permissões e Convenções de PR
 - **Título do PR:** usar `<type>(WORKS-<id>): <descrição curta>` (ex.: `feat(WORKS-12): adicionar filtro por status`) para vincular automaticamente GitHub ↔ Plane. Ao mergear um sub-PR em `feature/**`, o workflow `plane-close-on-merge.yml` move os `WORKS-<id>` do título/branch para `Done` e comenta o link do PR (secret `PLANE_API_KEY`).
-- **E2E impactado (obrigatório em PRs de front/API):** seção no corpo do PR listando os flows do `e2e-maestro` afetados (identificadores `Semantics`, rotas, textos ou endpoints removidos/alterados, encontrados via `grep` em `e2e-maestro/flows`), ou `nenhum`. Não corrigir os flows no mesmo PR; o Orquestrador registra-os na task E2E do Module (ver [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)). Preferir manter identificadores existentes a renomeá-los.
+- **E2E impactado (obrigatório em PRs de front/API):** seção no corpo do PR listando os flows do `e2e-maestro` afetados (identificadores `Semantics`, rotas, textos ou endpoints removidos/alterados, encontrados via `bash e2e-maestro/scripts/e2e-impactado.sh`), ou `nenhum`. Se a quebra for acidental (ex.: `Semantics(identifier:)` renomeado/removido sem decisão do PRD), restaurar no próprio PR; se faltar um `Semantics(identifier:)` no front, adicioná-lo no código em vez de usar coordenadas/labels no E2E. Não editar `e2e-maestro` no mesmo PR — no início da Task E2E do Module, `e2e-impactado.sh` é rodado uma vez sobre o diff acumulado (`origin/main..origin/feature/<module-slug>`) (ver [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)).
 - **Permitido ao agente:** abrir PRs, rodar CI e **mergear sub-PRs que não apontem para `main` nem `release/*`** (com CI verde), somente após o fechamento do Work Item no Plane estar registrado. Sub-PRs de itens `human-gate` são mergeados pelo usuário.
-- **Proibido sem pedido explícito:** mergear PRs para `main` ou `release/*`, criar/mover/apagar tags `v*`, disparar deploy de **PRD**.
+- **Proibido sem pedido explícito:** push direto em `main` ou `release/*`, squash/rebase em branch compartilhada, mergear PRs para `main` ou `release/*`, criar/mover/apagar tags `v*`, disparar deploy de **PRD** ou `terraform plan`/`apply`, ou relaxar políticas de GitHub Environments / ref guards.
 
 ## 2. Múltiplos Modules em Paralelo
 
@@ -29,6 +29,7 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 
 1. **Sub-PRs (`feature/<module-slug>`):** apenas CI automatizado (`ci.yml`). Sem deploy de QA por sub-PR.
 2. **Validação final (1 vez por Module):**
+   - **Sincronização com `main`:** antes da Task E2E e do smoke em QA, sincronizar `feature/<module-slug>` com `origin/main` (`git merge origin/main`) nos repos do Module para resolver eventuais conflitos ou colisões de Flyway antes da validação final.
    - **Pré-requisito:** task E2E do Module concluída (matriz E2E completa verde contra `feature/<module-slug>`).
    - **Smoke de deploy em QA:** `workflow_dispatch` em `deploy-api-qa.yml` apontando para `feature/<module-slug>` (sem tag `-rc`). Conferir: run verde, Flyway validate OK, API healthy. QA usa dataset sintético (não restaura PRD), então serve só para validar o artefato (imagem, segredos, gateway, migrations), não o produto.
    - **Human Gate:** validação manual dos critérios de aceite do PRD no ambiente **local** (o mesmo, similar a PRD, usado no E2E), com o Front a partir de `feature/<module-slug>`.
@@ -36,6 +37,7 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 3. **Merge na `main` (Humano):**
    - **API entra primeiro** (mantendo contrato aditivo compatível com o Front 1 versão atrás).
    - **Front entra depois.**
+   - **`e2e-maestro` entra por último** (logo após o Front, para os novos flows não quebrarem contra um Front antigo na `main`).
 4. **Produção (Humano):**
    - **API:** tag `vX.Y.Z` na `main` → `deploy-api-prod.yml` (exige: tag em `main`/`release/*`, `ci.yml` verde, aprovação no Environment `production`, e `allow_migrations=true` se houver Flyway).
    - **Front:** tag `vX.Y.Z` na `main` (com API já em PRD) → publica `/releases/latest`.
@@ -45,6 +47,7 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 
 - **Migrations em Modules não publicados em PRD:** enquanto o Module ainda não foi para produção, ajustes de schema devem **alterar a migration já existente** do Module em vez de criar novas migrations incrementais.
 - **Migrations em PRD são forward-only:** uma vez aplicada em produção, nunca alterar migration publicada; sempre avisar explicitamente no PR e no release quando houver migration Flyway.
+- **Paridade QA ↔ PRD:** QA deve espelhar PRD (versões de software, limites de JVM/recursos, rede); diferenças devem ser mínimas e documentadas.
 - **Expand/Contract:** quando um Module exigir deploy intermediário, o Work Item de *expand* sai como PR separado direto para `main`, sobe para PRD, e só depois o restante do Module entra.
 
 ## 5. Repositórios de apoio (`e2e-maestro` e `workshop-infra`)
