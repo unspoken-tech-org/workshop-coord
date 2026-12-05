@@ -36,5 +36,6 @@ Load only the guide needed for the current task:
 | write a subagent delegation brief | [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md) & [briefs/](./briefs/) |
 | create branches, open/merge PRs, or run QA/PRD deploys | [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) |
 | draft a new PRD Page in Plane | [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) |
+| build a Phase 1 UI HTML mockup (`flutter-workshop-front`) | [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) & [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) |
 | create or refactor an `AGENTS.md` | [AGENTS_GUIDE.md](./AGENTS_GUIDE.md) |
 | update replicated repo files (e.g., `plane-close-on-merge.yml`) | [templates/](./templates/) |
