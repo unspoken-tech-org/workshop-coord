@@ -1,6 +1,6 @@
 # Política de Git, PRs e Deploys
 
-Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-maestro` e `workshop-infra` será definida posteriormente; o workflow `plane-close-on-merge.yml` já está presente nos quatro repos e só age em PRs para `feature/**`)*.
+Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `flutter-workshop-front`; §5 cobre as especificidades de `e2e-maestro` e `workshop-infra`. O workflow `plane-close-on-merge.yml` está presente nos quatro repos e só age em PRs para `feature/**`.
 
 ## 1. Branches e PRs
 
@@ -46,3 +46,29 @@ Aplica-se a `workshop_rest_api` e `flutter-workshop-front` *(política de `e2e-m
 - **Migrations em Modules não publicados em PRD:** enquanto o Module ainda não foi para produção, ajustes de schema devem **alterar a migration já existente** do Module em vez de criar novas migrations incrementais.
 - **Migrations em PRD são forward-only:** uma vez aplicada em produção, nunca alterar migration publicada; sempre avisar explicitamente no PR e no release quando houver migration Flyway.
 - **Expand/Contract:** quando um Module exigir deploy intermediário, o Work Item de *expand* sai como PR separado direto para `main`, sobe para PRD, e só depois o restante do Module entra.
+
+## 5. Repositórios de apoio (`e2e-maestro` e `workshop-infra`)
+
+### `e2e-maestro` (suíte E2E)
+
+| Cenário | Branch | PR / Merge | Quem faz merge |
+| :--- | :--- | :--- | :--- |
+| **Work Item de Module** (inclui a task E2E do Module) | `<type>/WORKS-<id>-<slug>` (a partir de `feature/<module-slug>`) | Sub-PR para `feature/<module-slug>` (checks verdes) | **Agente** |
+| **Flow quebrado bloqueando outro trabalho** (exceção de [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) §3) | `<type>/WORKS-<id>-<slug>` | Sub-PR para `feature/<module-slug>` | **Agente** |
+| Correção que precisa entrar na `main` sem Module | `fix/<slug>` a partir de `main` | PR para `main` | **Humano** |
+
+- **Título:** `test(WORKS-<id>): <descrição>` (ou `fix`/`chore`). O `plane-close-on-merge.yml` age igual aos outros repos.
+- **Sem releases:** o repo não publica artefato, então **não existe tag** `v*` aqui. Proibido criar tag sem pedido explícito.
+- **Antes de abrir PR de front/API**, o impacto em flows sai de `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <front>` — não de `grep` manual.
+- Comandos de suíte e paralelismo: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) e `e2e-maestro/docs/quickstart.md`.
+
+### `workshop-infra` (IaC / Tailscale)
+
+| Cenário | Branch | PR / Merge | Quem faz merge |
+| :--- | :--- | :--- | :--- |
+| Mudança de política do tailnet | `infra/<slug>` a partir de `main` | 1 PR para `main` (fmt/validate no PR) | **Humano** |
+| Aplicar a política (`operation=apply`) | — | — | **Humano** (dispatch com `plan_run_id` revisado) |
+
+- **Permitido ao agente:** editar `tailscale/policy.hujson`, rodar `terraform fmt`/`validate`, abrir PR.
+- **Proibido ao agente:** disparar `operation=apply` (nem plan), aprovar run, ou editar a política pelo painel da Tailscale (o state sobrescreve o arquivo). Cada acesso novo/negado ganha um caso em `tests` no `policy.hujson` — a Tailscale recusa a política se um teste falhar.
+- Detalhes de fluxo, state no R2 e credenciais: [workshop-infra/AGENTS.md](../workshop-infra/AGENTS.md) e `workshop-infra/README.md`.
