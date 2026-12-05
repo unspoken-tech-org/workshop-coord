@@ -22,8 +22,8 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 2. Para cada axioma aplicável, escrever **perguntas concretas** sobre os arquivos da tarefa.
 3. Escrever os **cenários de teste de aceite** (nome + comportamento esperado). Obrigatório: o subagente implementa até eles passarem e pode acrescentar outros.
 4. Preencher escopo (arquivos permitidos/proibidos), branch base/destino, comandos de validação e formato de relatório do template.
-5. **Primeiro passo obrigatório:** sincronizar a base antes de editar (`git fetch && git merge origin/<base>`) e resolver conflito antes de tocar código. Conflito de base já custou duas rodadas de subagente no mesmo Work Item.
-6. **Fechar o brief com o que a máquina verifica:** a saída de `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <repo-front>` (nunca `grep` manual em `flows/`) e a última linha do relatório `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`. O par modelo/effort é o que permite conferir depois a label `<harness>:<modelo>` e o registro de execução no Plane ([PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) §4).
+5. **Primeiro passo do brief:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar código.
+6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <repo-front>` (sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
 
 ## 3. Revisão
 

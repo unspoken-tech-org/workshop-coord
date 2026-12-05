@@ -57,9 +57,9 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 | **Flow quebrado bloqueando outro trabalho** (exceção de [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) §3) | `<type>/WORKS-<id>-<slug>` | Sub-PR para `feature/<module-slug>` | **Agente** |
 | Correção que precisa entrar na `main` sem Module | `fix/<slug>` a partir de `main` | PR para `main` | **Humano** |
 
-- **Título:** `test(WORKS-<id>): <descrição>` (ou `fix`/`chore`). O `plane-close-on-merge.yml` age igual aos outros repos.
-- **Sem releases:** o repo não publica artefato, então **não existe tag** `v*` aqui. Proibido criar tag sem pedido explícito.
-- **Antes de abrir PR de front/API**, o impacto em flows sai de `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <front>` — não de `grep` manual.
+- **Título:** `test(WORKS-<id>): <descrição>` (ou `fix`/`chore`).
+- **Não crie tag:** o repo não publica artefato.
+- **Impacto em flows:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <front>`; sem `grep` manual.
 - Comandos de suíte e paralelismo: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) e `e2e-maestro/docs/quickstart.md`.
 
 ### `workshop-infra` (IaC / Tailscale)
@@ -70,5 +70,6 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 | Aplicar a política (`operation=apply`) | — | — | **Humano** (dispatch com `plan_run_id` revisado) |
 
 - **Permitido ao agente:** editar `tailscale/policy.hujson`, rodar `terraform fmt`/`validate`, abrir PR.
-- **Proibido ao agente:** disparar `operation=apply` (nem plan), aprovar run, ou editar a política pelo painel da Tailscale (o state sobrescreve o arquivo). Cada acesso novo/negado ganha um caso em `tests` no `policy.hujson` — a Tailscale recusa a política se um teste falhar.
+- **Proibido ao agente:** disparar `operation=plan`/`apply`, aprovar run, editar a política pelo painel da Tailscale.
+- **Política do tailnet:** um caso em `tests` no `policy.hujson` para cada acesso liberado ou negado.
 - Detalhes de fluxo, state no R2 e credenciais: [workshop-infra/AGENTS.md](../workshop-infra/AGENTS.md) e `workshop-infra/README.md`.

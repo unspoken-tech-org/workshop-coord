@@ -6,7 +6,7 @@ Copiar, preencher os `<...>` e apagar o que não se aplica.
 **Repo:** `flutter-workshop-front` · base `<feature/...>` · PR para `<feature/...>` (nunca `main`, não mergear)
 **Ler antes:** `AGENTS.md` do repo
 **Escopo:** pode alterar `<arquivos>`; não alterar `<arquivos>`
-**Antes de começar:** `git fetch && git merge origin/<base>` na sua branch; resolva o conflito antes de editar código.
+**Antes de começar:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar.
 **Decisões já tomadas:** <arquitetura/abordagem>
 
 **Perguntas a responder no relatório:**
@@ -14,7 +14,7 @@ Copiar, preencher os `<...>` e apagar o que não se aplica.
 - Com `<tela>` em modo edição/formulário preenchido, o que `<recarga/navegação>` faz com os dados?
 - Se `<chamada>` falhar, o que continua na tela?
 - Alguma `Key`/comparação depende de identidade de objeto?
-- Quais identificadores `Semantics`, rotas ou textos mudaram? Saída de `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD ../flutter-workshop-front` (ou `nenhum`); `grep` manual em `flows/` só para rotas, textos e endpoints.
+- Quais identificadores `Semantics`, rotas ou textos mudaram? Rode `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD ../flutter-workshop-front` (ou `nenhum`); `grep` em `flows/` só para rotas, textos e endpoints.
 
 **Cenários de teste de aceite:**
 - <nome>: <ação> → <resultado esperado>
