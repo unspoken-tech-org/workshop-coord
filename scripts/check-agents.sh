@@ -164,6 +164,11 @@ for file in "${DOC_FILES[@]}"; do
 done
 echo "OK:   checked ${#DOC_FILES[@]} documentation files"
 
+if [[ -x "$SCRIPT_DIR/check-mockup-tokens.sh" ]]; then
+  echo "Checking ws-mockup-kit.html token sync with flutter-workshop-front..."
+  bash "$SCRIPT_DIR/check-mockup-tokens.sh" || fail=1
+fi
+
 if (( fail != 0 )); then
   echo "check-agents.sh FAILED"
   exit 1

@@ -266,6 +266,33 @@
   .ws-input.error { border-color: var(--ws-danger); }
   .ws-field-error { font-size: 12px; color: var(--ws-danger); margin-top: 4px; }
 
+  /* ShimmerContainer (loading real do app) */
+  .ws-shimmer {
+    background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
+    background-size: 200% 100%; border-radius: var(--ws-radius-xs);
+    display: block;
+  }
+
+  /* OrderStatusStripeCard (faixa lateral colorida por status de OS) */
+  .ws-stripe-card {
+    background: var(--ws-surface); border: 1px solid var(--ws-border);
+    border-radius: var(--ws-radius-md); overflow: hidden; display: flex;
+  }
+  .ws-stripe { width: 4px; flex-shrink: 0; background: var(--ws-primary); }
+  .ws-stripe.ready { background: var(--ws-secondary-dark); }
+  .ws-stripe.warning { background: var(--ws-warning-text); }
+  .ws-stripe.danger { background: var(--ws-danger); }
+  .ws-stripe-body { flex: 1; min-width: 0; padding: 14px 16px; }
+
+  /* Viewport Desktop proporcional (1120px -> 728px sem achatar layouts largos) */
+  .ws-desktop-scale-wrap { width: 728px; overflow: hidden; }
+  .ws-desktop-scale-wrap > .ws-app:not(.mobile) {
+    width: 1120px; transform: scale(0.65); transform-origin: top left;
+  }
+
+  /* Destaque opcional para toggle Atual <-> Proposto em evoluções de UI */
+  .ws-diff-highlight { outline: 1.5px dashed var(--ws-primary); outline-offset: 3px; border-radius: var(--ws-radius-sm); }
+
   .hidden { display: none !important; }
 </style>
 </head>
