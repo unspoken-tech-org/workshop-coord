@@ -18,10 +18,10 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 
 ## 2. Montagem do brief
 
-1. Escolher o template do tipo em [briefs/](./briefs/) (sem template → partir dos axiomas).
+1. Escolher o template do tipo em [briefs/](./briefs/) (`front-tela-estado.md`, `back-endpoint-migration.md`, `e2e-flows.md`; sem template → partir dos axiomas).
 2. Para cada axioma aplicável, escrever **perguntas concretas** sobre os arquivos da tarefa.
 3. Escrever os **cenários de teste de aceite** (nome + comportamento esperado). Obrigatório: o subagente implementa até eles passarem e pode acrescentar outros.
-4. Preencher escopo (arquivos permitidos/proibidos), branch base/destino, comandos de validação e formato de relatório do template.
+4. Preencher escopo (arquivos permitidos/proibidos — evitando sobreposição em arquivos compartilhados na mesma onda; quando houver migration Flyway em paralelo, fixar o número exato `V<nn>` no brief; quando API e Front rodarem em paralelo, fixar JSON de request/response e códigos de erro), branch base/destino, comandos de validação e formato de relatório do template.
 5. **Primeiro passo do brief:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar código.
 6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <repo-front>` (sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
 
@@ -31,8 +31,8 @@ Todos os sub-PRs concluídos de uma onda (`Easy`, `Medium` e `Hard`, com CI verd
 
 - **Ambiente integrado local:** para cada repo com sub-PRs na onda, o revisor cria uma worktree temporária em detached HEAD (`git worktree add --detach <path> origin/feature/<module-slug>`), faz `git merge --no-ff` das sub-branches da onda e **remove a worktree** ao terminar. Se houver **2+ sub-PRs no mesmo repo**, roda build/testes uma única vez na worktree integrada (com 1 sub-PR, o CI do próprio PR já basta). Conflito de merge na montagem não é resolvido pelo revisor — vira achado da onda. O revisor **nunca** edita código para correção, não faz `push` e não mergeia no GitHub.
 - **Entrada do revisor:** lista de `(WORKS-<id>, PR URL, brief original, saída de e2e-impactado.sh)` de cada sub-PR da onda (confere aderência aos axiomas, à especificação/referência visual do brief e se houve quebra acidental de contrato/`Semantics` que deva ser restaurada no próprio PR).
-- **Check visual da onda (Front):** quando a onda incluir mudanças visuais em `flutter-workshop-front`, capturar **prints reais das telas alteradas** (Desktop e Mobile, quando aplicável) na worktree integrada — preferencialmente via `flutter test` usando `test/support/baseline_capture.dart` (ver [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) §1) ou via Flutter Web/preview — e apresentar ao usuário para validação visual antes do merge em `feature/<module-slug>`.
-- **Saída do revisor:** achados agrupados **por `WORKS-<id>` / PR** + seção **Cross-PR / Integração da onda** (incoerências entre PRs do lote, inclusive API ↔ Front) + as duas seções abaixo:
+- **Check visual da onda (Front):** quando a onda incluir mudanças visuais em `flutter-workshop-front`, o **Orquestrador** (ou um teste temporário não commitado na worktree integrada descartável, respeitando a regra de o revisor nunca commitar/dar push) captura **prints reais das telas alteradas** (Desktop e Mobile, quando aplicável) — preferencialmente via `flutter test` usando `test/support/baseline_capture.dart` (ver [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) §1) ou via Flutter Web/preview — e apresenta ao usuário para validação visual antes do merge em `feature/<module-slug>`.
+- **Saída do revisor:** achados agrupados **por `WORKS-<id>` / PR** + seção **Cross-PR / Integração da onda** (incoerências entre PRs do lote, conferindo explicitamente DTO/erros da API ↔ model/parser do Flutter quando ambos estiverem na onda) + as duas seções abaixo:
 
 **Falhas de julgamento** — só com evidência (achado concreto → decisão do modelo que levou a ele), classificadas por causa:
 
