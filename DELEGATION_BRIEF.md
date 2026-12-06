@@ -13,8 +13,9 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 3. **Falha preserva o último estado válido.** Erro transitório não zera o que já estava carregado. *Ex.: PR front#93, falha na releitura escondia o template do modal PRONTO.*
 4. **Identidade é por conteúdo.** Chaves, comparações e caches não dependem de identidade de objeto. *Ex.: PR front#93, `ValueKey(phones.hashCode)`.*
 5. **Contrato externo é invariante salvo decisão explícita.** Formato salvo na API, rotas e identificadores usados por E2E não mudam sem estar no brief; mudança declarada vira "E2E impactado". *Ex.: PR front#94 removeu `body.badge.*` usados pelo flow f26.*
-6. **Comportamento só existe se um teste o prova.** Correção vem com teste que falha sem ela.
+6. **Comportamento só existe se um teste o prova.** Toda correção vem com um teste que falha sem ela. Antes de apagar um teste, aponte por nome o teste que continua provando cada comportamento ainda vivo; um caso por linha, nunca agregado.
 7. **Decisão de arquitetura e layout/UX é do coordenador (aprovada pelo usuário).** O brief entrega a decisão tomada; o subagente executa — se encontrar lacuna visual relevante não coberta por `CONVENTIONS.md` ou pela referência do brief, para e sinaliza `human-gate` em vez de inventar.
+8. **Remoção não deixa referência.** Ao remover um símbolo, atualize no mesmo PR toda doc do repo que o cita (`CONVENTIONS.md`, `AGENTS.md`).
 
 ## 2. Montagem do brief
 
