@@ -10,7 +10,7 @@
 > Qual problema estamos resolvendo e por que agora? (2–5 linhas)
 
 ## 2. Regras de Negócio e Contratos
-> Endpoints, payloads, estados, validações, regras de permissão, impactos em banco/Flyway.
+> Endpoints, payloads, estados, validações, regras de permissão, impactos em banco/Flyway. Quando API e Front forem rodar **em paralelo na mesma onda** sobre contrato novo, fixar aqui o **JSON exato de request/response e os códigos HTTP de erro**.
 > - **Compatibilidade API → Front:** a API sempre sobe primeiro; manter contrato **aditivo** compatível com o Front 1 versão atrás. Se houver mudança incompatível, explicitar o plano de *expand/contract* (com Work Item de *expand* separado).
 
 ## 3. UI / Layout e Fluxo Visual *(obrigatória se houver mudança visual em `flutter-workshop-front`)*
@@ -33,4 +33,4 @@
 - [ ] Critério verificável 1
 - [ ] Critério verificável 2
 - [ ] Novos flows E2E necessários: `<listar fluxos críticos novos ou "nenhum">`
-- [ ] Validação manual em QA aprovada (`human-gate`)
+- [ ] Smoke de deploy em QA e validação manual local aprovados (`human-gate`)

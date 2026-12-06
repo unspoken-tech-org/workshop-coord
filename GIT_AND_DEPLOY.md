@@ -21,7 +21,7 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 
 - Cada Module vive em sua própria `feature/<module-slug>` cortada da `main`.
 - Quando um Module entra na `main`, os demais `feature/*` ativos sincronizam com `git merge origin/main` (**nunca** `rebase` em branch compartilhada).
-- **Flyway:** em caso de colisão de versão de migration (`V23`), o segundo Module a entrar na `main` renumera ao sincronizar.
+- **Flyway:** em caso de colisão de versão de migration (`V23`), o segundo Module a entrar na `main` renumera ao sincronizar. Dentro da **mesma onda** de um Module, serializar tasks com migration ou atribuir o número `V<nn>` exato em cada brief para evitar colisão entre sub-PRs paralelos.
 - **QA único:** validar apenas um Module por vez em QA; avisar antes de sobrescrever QA em uso.
 - **Dependência entre Modules:** registrar `Blocked by` no Plane e aguardar o primeiro entrar na `main`.
 
