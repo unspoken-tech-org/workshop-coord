@@ -13,6 +13,29 @@ Copiar, preencher os `<...>` e apagar o que não se aplica.
 - **Flows impactados:** rodar `bash e2e-maestro/scripts/e2e-impactado.sh origin/main..origin/feature/<module-slug> flutter-workshop-front` e checar rotas/textos/endpoints alterados no PRD.
 - **Regras de escrita:** usar sempre `Semantics(identifier:)` (`id:`), nunca `point:`; respeitar execução sequencial por stack com chave padrão (`run-suite.sh --jobs N` ou `scripts/keygen.sh`); restaurar `proxy-mode.sh pass` se alterar o proxy; em falhas, triar via `triage.sh` → `trace.sh` → `api-log.sh` (sem ler logs brutos).
 
+## Grupos E2E por impacto (sub-PRs)
+
+`bash e2e-maestro/scripts/e2e-impactado.sh --groups-only` traduz o diff (front, API e o próprio `e2e-maestro`) nos grupos do `run-suite.sh` — sem grep manual e sem lista fixa neste brief:
+
+```bash
+# Sub-PR: roda só o que o diff impacta (1–2 min no caminho comum)
+bash e2e-maestro/scripts/run-suite.sh \
+  $(bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD \
+      --api ../workshop_rest_api --groups-only)
+
+# Mesma lista sem git diff (CI):
+git diff --name-only origin/main...HEAD \
+  | bash e2e-maestro/scripts/e2e-impactado.sh --files - --groups-only
+
+# Relatório para a seção "E2E impactado" do PR:
+bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD \
+  --api ../workshop_rest_api --groups
+```
+
+- **Sub-PR:** registre a lista de grupos devolvida no relatório. `--groups-only` nunca vem vazio: sem alteração de código do app (só docs/README/teste unitário) ele cai em `smoke` (sanidade barata, fora da matriz default).
+- **Matriz completa é obrigatória** no fechamento do Module na `main` e sempre que o diff tocar arquivo transversal (`lib/core/`, `lib/main.dart`, `lib/app_route.dart`, `pubspec.*`, migrations da API, `scripts/`, seeds/cenários, boot do app). O script já devolve a matriz completa nesses casos (e em qualquer caminho de código fora do mapa): não contorne a seleção para "economizar" tempo.
+- O mapa caminho -> grupos e o racional de cada fallback estão em `e2e-maestro/docs/suite-paralela.md`; `bash e2e-maestro/scripts/test-e2e-impactado.sh` valida o mapa e roda no `check-e2e.sh`.
+
 ## Diretrizes de otimização (não automatizáveis)
 
 O `bash e2e-maestro/scripts/check-e2e.sh` barra o que é determinístico (teto de 50 comandos por flow, `extendedWaitUntil` até 15000 ms, `waitForAnimationToEnd`, `retry:`, `tapOn` sem `id:`, `scroll`/`swipe` cego). Estas decisões continuam com quem escreve o flow:
