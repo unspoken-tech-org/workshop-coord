@@ -76,3 +76,9 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 - **Proibido ao agente:** disparar `operation=plan`/`apply`, aprovar run, editar a política pelo painel da Tailscale.
 - **Política do tailnet:** um caso em `tests` no `policy.hujson` para cada acesso liberado ou negado.
 - Detalhes de fluxo, state no R2 e credenciais: [workshop-infra/AGENTS.md](../workshop-infra/AGENTS.md) e `workshop-infra/README.md`.
+
+## 6. Higiene de Checkouts Principais e Worktrees
+
+- **Diretórios principais sempre em `main` limpo:** os 5 repositórios sob `/home/ornelas/Documentos/repositorios/workshop-fe-be/` devem permanecer em `main` sincronizado com `origin/main`, sem edições em andamento. Todo trabalho em branch (`feature/*`, `feat/*`, `fix/*`, `docs/*`, `chore/*`) deve ocorrer em worktree isolado (`isolation: "worktree"` no T3 Code ou `git worktree add`).
+- **Auditoria sem checkout:** ao inspecionar uma branch de feature a partir da raiz multi-repo, ler sempre `origin/<branch>` (nunca assumir que o diretório principal está naquela branch).
+- **Diagnóstico e limpeza segura:** rodar `bash workshop-coord/scripts/check-workspace.sh` para verificar o estado dos 5 checkouts principais e symlinks de skills, ou `bash workshop-coord/scripts/check-workspace.sh --clean` para remover worktrees limpos/pushados, podar branches locais obsoletas e atualizar `main`.
