@@ -3,7 +3,7 @@
 Multi-repo engineering governance, release policy, and AI-assisted delivery workflow for the **Eletroluk Workshop Management System** — a production repair-shop platform operated daily by a 6-person team across backend, multi-platform frontend, end-to-end automation, and private infrastructure repositories.
 
 > **Part of the Eletroluk Workshop platform:**
-> - **Backend API (Java 21 / Spring Boot / PostgreSQL):** [`workshop_rest_api`](https://github.com/unspoken-tech-org/workshop_rest_api)
+> - **Backend API (Java 25 / Spring Boot 3.5 / PostgreSQL 16):** [`workshop_rest_api`](https://github.com/unspoken-tech-org/workshop_rest_api)
 > - **Frontend App (Flutter Desktop / Web / Mobile):** [`flutter-workshop-front`](https://github.com/unspoken-tech-org/flutter-workshop-front)
 > - **E2E Automation Harness (Maestro + isolated tmpfs stack):** [`e2e-maestro`](https://github.com/unspoken-tech-org/e2e-maestro)
 > - **Infrastructure (Terraform / Tailscale ACLs):** `workshop-infra` *(private)*
