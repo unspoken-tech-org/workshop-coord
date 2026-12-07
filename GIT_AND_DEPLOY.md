@@ -37,7 +37,7 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 3. **Merge na `main` (Humano):**
    - **API entra primeiro** (mantendo contrato aditivo compatível com o Front 1 versão atrás).
    - **Front entra depois.**
-   - **`e2e-maestro` entra por último** (logo após o Front, para os novos flows não quebrarem contra um Front antigo na `main`).
+   - **`e2e-maestro` e `workshop-coord` entram por último** (logo após o Front, para os novos flows e docs/skills não ficarem à frente de um Front antigo na `main`).
 4. **Produção (Humano):**
    - **API:** tag `vX.Y.Z` na `main` → `deploy-api-prod.yml` (exige: tag em `main`/`release/*`, `ci.yml` verde, aprovação no Environment `production`, e `allow_migrations=true` se houver Flyway).
    - **Front:** tag `vX.Y.Z` na `main` (com API já em PRD) → publica `/releases/latest`.
@@ -62,7 +62,7 @@ Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `
 
 - **Título:** `test(WORKS-<id>): <descrição>` (ou `fix`/`chore`).
 - **Não crie tag:** o repo não publica artefato.
-- **Impacto em flows:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <front>`; sem `grep` manual.
+- **Impacto em flows/grupos:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (ou `--groups-only` em sub-PRs); sem `grep` manual.
 - Comandos de suíte e paralelismo: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) e `e2e-maestro/docs/quickstart.md`.
 
 ### `workshop-infra` (IaC / Tailscale)
