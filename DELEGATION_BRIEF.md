@@ -1,48 +1,48 @@
-# Brief de Delegação
+# Delegation Brief
 
-Para o **coordenador**. O subagente nunca lê este arquivo: recebe só o brief concreto que o coordenador monta a partir dele.
+For the **coordinator**. Subagents never read this file: they receive only the concrete brief assembled from it.
 
-Camadas: **axiomas** (aqui) → **template por tipo** ([briefs/](./briefs/)) → **brief concreto** (perguntas e cenários de teste da tarefa). Fatos de código ficam no `AGENTS.md` de cada repo; procedimento (branches, estados, PR) em [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) e [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md). O que um script verifica sai daqui.
+Layers: **axioms** (here) → **task-type template** ([briefs/](./briefs/)) → **concrete brief** (task-specific questions and acceptance test scenarios). Codebase facts live in each repo's `AGENTS.md`; procedures (branches, states, PRs) live in [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) and [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md). Anything verifiable by a script does not belong here.
 
-## 1. Axiomas de julgamento (máx. 8)
+## 1. Judgment Axioms (max 8)
 
-Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axioma existente; só vira axioma se nenhum cobrir. Lista cheia → fundir ou cortar.
+Each axiom cites the real incident that created it. New incidents become examples under an existing axiom; add a new axiom only if none cover it. When the list is full, merge or cut.
 
-1. **Todo estado assíncrono assenta.** Disparo duplo, tela fechada no meio, resposta antiga chegando depois — o carregamento termina e o resultado é o da última intenção. *Ex.: PR front#93, `refresh()` durante `reload()` deixava o loader eterno.*
-2. **Dado do usuário não é descartado por efeito colateral.** Recarga, navegação ou erro não apagam formulário, rascunho ou seleção. *Ex.: PR front#93, refresh ao voltar sobrescrevia a edição do aparelho e os telefones secundários.*
-3. **Falha preserva o último estado válido.** Erro transitório não zera o que já estava carregado. *Ex.: PR front#93, falha na releitura escondia o template do modal PRONTO.*
-4. **Identidade é por conteúdo.** Chaves, comparações e caches não dependem de identidade de objeto. *Ex.: PR front#93, `ValueKey(phones.hashCode)`.*
-5. **Contrato externo é invariante salvo decisão explícita.** Formato salvo na API, rotas e identificadores usados por E2E não mudam sem estar no brief; mudança declarada vira "E2E impactado". *Ex.: PR front#94 removeu `body.badge.*` usados pelo flow f26.*
-6. **Comportamento só existe se um teste o prova.** Toda correção vem com um teste que falha sem ela. Antes de apagar um teste, aponte por nome o teste que continua provando cada comportamento ainda vivo; um caso por linha, nunca agregado.
-7. **Decisão de arquitetura e layout/UX é do coordenador (aprovada pelo usuário).** O brief entrega a decisão tomada; o subagente executa — se encontrar lacuna visual relevante não coberta por `CONVENTIONS.md` ou pela referência do brief, para e sinaliza `human-gate` em vez de inventar.
-8. **Remoção e mudança de contrato não deixam referência defasada.** Ao remover um símbolo ou alterar flags/CLIs operacionais da stack, atualize no mesmo PR/Module toda doc de entrada que os cita (`CONVENTIONS.md`, `AGENTS.md`, `SKILL.md`, `docs/quickstart.md`).
+1. **Every async state settles.** Double triggers, screen closed mid-flight, stale response arriving late — loading always terminates and the result reflects the latest intent. *Ex.: PR front#93, `refresh()` during `reload()` left the loader stuck forever.*
+2. **User data is never discarded by side effects.** Reloads, navigation, or errors must not wipe forms, drafts, or selections. *Ex.: PR front#93, refresh on back navigation overwrote device edits and secondary phone numbers.*
+3. **Failures preserve the last valid state.** Transient errors must not clear already-loaded data. *Ex.: PR front#93, a re-read failure hid the READY modal template.*
+4. **Identity is content-based.** Keys, comparisons, and caches must not depend on object identity. *Ex.: PR front#93, `ValueKey(phones.hashCode)`.*
+5. **External contracts are invariant unless explicitly changed.** API payload formats, routes, and E2E identifiers do not change unless declared in the brief; any declared change must be listed under `## E2E impactado`. *Ex.: PR front#94 removed `body.badge.*` identifiers used by flow f26.*
+6. **Behavior only exists if a test proves it.** Every fix ships with a test that fails without it. Before deleting a test, name the exact test that still proves each live behavior — one case per line, never aggregated.
+7. **Architecture and layout/UX decisions belong to the coordinator (approved by the user).** The brief delivers the decided design; the subagent executes it. If a meaningful visual gap is not covered by `CONVENTIONS.md` or the brief's reference, stop and flag `human-gate` instead of inventing.
+8. **Removals and contract changes leave no dangling references.** When removing a symbol or changing operational stack flags/CLIs, update every entry-point doc citing them (`CONVENTIONS.md`, `AGENTS.md`, `SKILL.md`, `docs/quickstart.md`) in the same PR/Module.
 
-## 2. Montagem do brief
+## 2. Assembling a Brief
 
-1. Escolher o template do tipo em [briefs/](./briefs/) (`front-tela-estado.md`, `back-endpoint-migration.md`, `e2e-flows.md`; sem template → partir dos axiomas).
-2. Para cada axioma aplicável, escrever **perguntas concretas** sobre os arquivos da tarefa.
-3. Escrever os **cenários de teste de aceite** (nome + comportamento esperado). Obrigatório: o subagente implementa até eles passarem e pode acrescentar outros.
-4. Preencher escopo (arquivos permitidos/proibidos — evitando sobreposição em arquivos compartilhados na mesma onda; quando houver migration Flyway em paralelo, fixar o número exato `V<nn>` no brief; quando API e Front rodarem em paralelo, fixar JSON de request/response e códigos de erro), branch base/destino, comandos de validação e formato de relatório do template.
-5. **Primeiro passo do brief:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar código.
-6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (ou `--groups-only` para rodar só os grupos afetados; sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
+1. Pick the task-type template from [briefs/](./briefs/) (`front-tela-estado.md`, `back-endpoint-migration.md`, `e2e-flows.md`; if none fits, start from the axioms).
+2. For each applicable axiom, write **concrete questions** referencing the task's files.
+3. Write the **acceptance test scenarios** (name + expected behavior). Required: the subagent implements until they pass and may add more.
+4. Fill in scope (allowed/forbidden files — avoiding overlap on shared files within the same wave; when parallel Flyway migrations exist, pin the exact `V<nn>` number in each brief; when API and Front run in parallel, pin the exact request/response JSON and error codes), base/target branch, validation commands, and the template's report format.
+5. **First step of every brief:** `git fetch && git merge origin/<base>`; resolve conflicts before editing code.
+6. **Close every brief with the two verifiable lines:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (or `--groups-only` to run only impacted groups; no manual `grep` in `flows/`) and `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.
 
-## 3. Revisão por onda
+## 3. Wave Code Review
 
-Todos os sub-PRs concluídos de uma onda (`Easy`, `Medium` e `Hard`, com CI verde) são revisados **em lote por um modelo `Hard`** antes do merge em `feature/<module-slug>` (e antes do `Human Gate / Review`). Se a onda ultrapassar 3–4 PRs ou ~1.000 linhas de diff, dividir em 2 lotes (ex.: por repositório).
+All completed sub-PRs in a wave (`Easy`, `Medium`, and `Hard`, with green CI) are reviewed **in batch by a `Hard` model** before merging into `feature/<module-slug>` (and before `Human Gate / Review`). If a wave exceeds 3–4 PRs or ~1,000 diff lines, split into 2 batches (e.g., per repository).
 
-- **Ambiente integrado local:** para cada repo com sub-PRs na onda, o revisor cria uma worktree temporária em detached HEAD (`git worktree add --detach <path> origin/feature/<module-slug>`), faz `git merge --no-ff` das sub-branches da onda e **remove a worktree** ao terminar. Se houver **2+ sub-PRs no mesmo repo**, roda build/testes uma única vez na worktree integrada (com 1 sub-PR, o CI do próprio PR já basta). Conflito de merge na montagem não é resolvido pelo revisor — vira achado da onda. O revisor **nunca** edita código para correção, não faz `push` e não mergeia no GitHub.
-- **Entrada do revisor:** lista de `(WORKS-<id>, PR URL, brief original, saída de e2e-impactado.sh)` de cada sub-PR da onda (confere aderência aos axiomas, à especificação/referência visual do brief e se houve quebra acidental de contrato/`Semantics` que deva ser restaurada no próprio PR).
-- **Check visual da onda (Front):** quando a onda incluir mudanças visuais em `flutter-workshop-front`, o **Orquestrador** (ou um teste temporário não commitado na worktree integrada descartável, respeitando a regra de o revisor nunca commitar/dar push) captura **prints reais das telas alteradas** (Desktop e Mobile, quando aplicável) — preferencialmente via `flutter test` usando `test/support/baseline_capture.dart` (ver [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) §1) ou via Flutter Web/preview — e apresenta ao usuário para validação visual antes do merge em `feature/<module-slug>`.
-- **Saída do revisor:** achados agrupados **por `WORKS-<id>` / PR** + seção **Cross-PR / Integração da onda** (incoerências entre PRs do lote, conferindo explicitamente DTO/erros da API ↔ model/parser do Flutter quando ambos estiverem na onda) + as duas seções abaixo:
+- **Local integrated environment:** for each repo with sub-PRs in the wave, the reviewer creates a temporary detached-HEAD worktree (`git worktree add --detach <path> origin/feature/<module-slug>`), merges the wave's sub-branches with `git merge --no-ff`, and **removes the worktree** when done. When **2+ sub-PRs share a repo**, run build/tests once in the integrated worktree (for 1 sub-PR, PR CI is sufficient). Merge conflicts during assembly are not resolved by the reviewer — report them as a wave finding. The reviewer **never** edits code to fix issues, never pushes, and never merges on GitHub.
+- **Reviewer input:** list of `(WORKS-<id>, PR URL, original brief, e2e-impactado.sh output)` for each sub-PR in the wave (verify adherence to the axioms, the brief's spec/visual reference, and whether any accidental contract/`Semantics` breakage should be restored in the PR itself).
+- **Wave visual check (Frontend):** when a wave includes visual changes in `flutter-workshop-front`, the **Orchestrator** (or a temporary uncommitted test in the disposable integrated worktree, respecting the rule that reviewers never commit/push) captures **real screenshots of the changed screens** (Desktop and Mobile, when applicable) — preferably via `flutter test` using `test/support/baseline_capture.dart` (see [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) §1) or Flutter Web/preview — and presents them to the user for visual validation before merging into `feature/<module-slug>`.
+- **Reviewer output:** findings grouped **by `WORKS-<id>` / PR** + a **Cross-PR / Wave Integration** section (inconsistencies across PRs in the batch, explicitly cross-checking API DTOs/errors ↔ Flutter models/parsers when both are in the wave) + the two sections below:
 
-**Falhas de julgamento** — só com evidência (achado concreto → decisão do modelo que levou a ele), classificadas por causa:
+**Judgment failures** — evidence-only (concrete finding → model decision that caused it), classified by root cause:
 
-| Causa | Onde corrigir |
+| Cause | Where to fix |
 | :--- | :--- |
-| Brief incompleto (coordenador não decompôs o axioma) | template do tipo ou este arquivo |
-| Convenção não documentada | `AGENTS.md` do repo |
-| Limite do modelo (estava no brief e errou) | [MODEL_ROUTING.md](./MODEL_ROUTING.md) |
-| Verificável por máquina | script em `scripts/` |
-| Pontual | nada |
+| Incomplete brief (coordinator did not decompose the axiom) | task-type template or this file |
+| Undocumented convention | repo `AGENTS.md` |
+| Model limit (was in the brief and still failed) | [MODEL_ROUTING.md](./MODEL_ROUTING.md) |
+| Machine-verifiable | script in `scripts/` |
+| One-off | nothing |
 
-**Sugestões de melhoria** — arquivo + texto proposto, ou `nenhuma`. O revisor não edita o `workshop-coord`: o coordenador registra no comentário de revisão de cada Work Item e propõe a mudança ao usuário quando a causa se repete ou é grave. PRs aprovados da onda já fecham no Plane e são mergeados em `feature/<module-slug>`; apenas os PRs com achados voltam ao agente com o mesmo brief + achados (**máx. 2 rodadas** em `Easy`/`Medium` — se persistir, escalar o item para `Hard`, ou `human-gate` se houver ambiguidade de requisito). A re-checagem pelo revisor `Hard` roda em sessão nova e valida **apenas os PRs corrigidos**, sem refazer o review da onda inteira.
+**Improvement suggestions** — target file + proposed text, or `none`. Reviewers do not edit `workshop-coord`: the coordinator logs suggestions in each Work Item's review comment and proposes the change to the user when a cause repeats or is severe. Approved wave PRs close in Plane and merge into `feature/<module-slug>`; only PRs with findings return to the agent with the same brief + findings (**max 2 rounds** on `Easy`/`Medium` — if unresolved, escalate to `Hard`, or `human-gate` if requirements are ambiguous). Re-checks by the `Hard` reviewer run in a new session and validate **only the fixed PRs**, without re-reviewing the entire wave.

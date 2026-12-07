@@ -1,36 +1,36 @@
-# PRD — <Título da Feature / Iniciativa>
+# PRD — <Feature / Initiative Title>
 
-- **Module no Plane:** `<nome-do-module>`
-- **Repositórios afetados:** `workshop_rest_api`, `flutter-workshop-front` *(ajustar conforme necessário)*
-- **Status:** Rascunho | Em revisão | Aprovado
+- **Plane Module:** `<module-name>`
+- **Affected repositories:** `workshop_rest_api`, `flutter-workshop-front` *(adjust as needed)*
+- **Status:** Draft | In Review | Approved
 
 ---
 
-## 1. Objetivo e Contexto
-> Qual problema estamos resolvendo e por que agora? (2–5 linhas)
+## 1. Goal and Context
+> What problem are we solving and why now? (2–5 lines)
 
-## 2. Regras de Negócio e Contratos
-> Endpoints, payloads, estados, validações, regras de permissão, impactos em banco/Flyway. Quando API e Front forem rodar **em paralelo na mesma onda** sobre contrato novo, fixar aqui o **JSON exato de request/response e os códigos HTTP de erro**.
-> - **Compatibilidade API → Front:** a API sempre sobe primeiro; manter contrato **aditivo** compatível com o Front 1 versão atrás. Se houver mudança incompatível, explicitar o plano de *expand/contract* (com Work Item de *expand* separado).
+## 2. Business Rules and Contracts
+> Endpoints, payloads, states, validations, permission rules, database/Flyway impacts. When API and Frontend run **in parallel within the same wave** on a new contract, pin the **exact request/response JSON and HTTP error codes** here.
+> - **API → Frontend compatibility:** API always deploys first; keep contracts **additive** and compatible with the Frontend 1 version behind. If an incompatible change is required, specify the *expand/contract* plan (with a separate *expand* Work Item).
 
-## 3. UI / Layout e Fluxo Visual *(obrigatória se houver mudança visual em `flutter-workshop-front`)*
-> Para **tela/modal novo** ou **evolução de tela/widget existente** (mudou hierarquia, adicionou seção/card/filtro/ação/estado ou alterou fluxo), o Orquestrador segue [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) e [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) sobre a **branch base atual** (`origin/feature/<module-slug>` se existir, senão `origin/main`) — capturando antes o *baseline* PNG real via `flutter test` quando aplicável — para apresentar um **mockup HTML (Desktop + Mobile)** via `html_render` (com toggle `Atual ↔ Proposto` quando for evolução) para aprovação antes de publicar o PRD. **Dispensa de mockup** apenas para ajustes pontuais que não alteram hierarquia nem fluxo (ex.: rótulo, validação ou 1 campo simples em formulário existente), citando a tela/componente de referência.
-> - **Tipo de mudança visual:** `Tela/modal novo` | `Evolução de tela existente` | `Ajuste pontual (dispensa mockup)`
-> - **Referência existente no app (branch alvo):** `<tela/widget sendo evoluído ou tela-irmã do mesmo arquétipo em origin/feature/<slug> ou origin/main>`
-> - **Delta visual *(obrigatório se evolução)*:**
->   - *Permanece igual:* `<blocos/seções que não devem ser redesenhados>`
->   - *O que muda / entra:* `<apenas o diff visual aprovado>`
-> - **Componentes reais reutilizados:** `<WsPageHeader, WsCard, WsDialog, WsSearchBarWidget, ShimmerContainer, HoverableCard, widgets/service_order/*, widgets/form_fields/*>`
-> - **Componentes novos do DS (se houver):** `<padrão visual que não existe hoje — indicar se vai para lib/widgets/design_system/ ou fica local; ou "nenhum">`
-> - **Hierarquia e containers:** `<header, filtros, corpo, posição das ações primárias/secundárias; página nova vs dialog/drawer/bottom sheet>`
-> - **Desktop vs Mobile:** `<o que colapsa, reorganiza ou vira menu/sheet; breakpoint WsScaffold = 800px>`
-> - **Estados visuais:** `<empty state, loading (shimmer/spinner) e erro>`
+## 3. UI / Layout and Visual Flow *(required if there is any visual change in `flutter-workshop-front`)*
+> For a **new screen/modal** or **evolution of an existing screen/widget** (changed hierarchy, added section/card/filter/action/state, or altered flow), the Orchestrator follows [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) and [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) against the **current base branch** (`origin/feature/<module-slug>` if it exists, otherwise `origin/main`) — capturing a real baseline PNG via `flutter test` first when applicable — to present an **HTML mockup (Desktop + Mobile)** via `html_render` (with a `Current ↔ Proposed` toggle for evolutions) for approval before publishing the PRD. **Mockup exemption** applies only to targeted tweaks that do not change hierarchy or flow (e.g., copy, validation, or 1 simple field in an existing form), citing the reference screen/component.
+> - **Visual change type:** `New screen/modal` | `Existing screen evolution` | `Targeted tweak (mockup exempt)`
+> - **Existing app reference (target branch):** `<screen/widget being evolved or sibling screen of the same archetype on origin/feature/<slug> or origin/main>`
+> - **Visual delta *(required for evolutions)*:**
+>   - *Unchanged:* `<blocks/sections that must not be redesigned>`
+>   - *Changed / added:* `<only the approved visual diff>`
+> - **Reused real components:** `<WsPageHeader, WsCard, WsDialog, WsSearchBarWidget, ShimmerContainer, HoverableCard, widgets/service_order/*, widgets/form_fields/*>`
+> - **New DS components (if any):** `<visual pattern not yet in the codebase — state whether it goes into lib/widgets/design_system/ or stays local; or "none">`
+> - **Hierarchy and containers:** `<header, filters, body, primary/secondary action placement; new page vs dialog/drawer/bottom sheet>`
+> - **Desktop vs Mobile:** `<what collapses, reflows, or turns into a menu/sheet; WsScaffold breakpoint = 800px>`
+> - **Visual states:** `<empty state, loading (shimmer/spinner), and error>`
 
-## 4. Fora de Escopo
-> O que explicitamente **não** será feito neste Module.
+## 4. Out of Scope
+> What will explicitly **not** be built in this Module.
 
-## 5. Critérios de Aceite Globais
-- [ ] Critério verificável 1
-- [ ] Critério verificável 2
-- [ ] Novos flows E2E necessários: `<listar fluxos críticos novos ou "nenhum">`
-- [ ] Smoke de deploy em QA e validação manual local aprovados (`human-gate`)
+## 5. Global Acceptance Criteria
+- [ ] Verifiable criterion 1
+- [ ] Verifiable criterion 2
+- [ ] New E2E flows required: `<list critical new flows or "none">`
+- [ ] QA deploy smoke and local manual validation approved (`human-gate`)

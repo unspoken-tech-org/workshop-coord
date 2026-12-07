@@ -1,29 +1,29 @@
-# Template — Front: tela / estado
+# Template — Frontend: Screen / State
 
-Copiar, preencher os `<...>` e apagar o que não se aplica.
+Copy, fill in `<...>`, and delete what does not apply.
 
-**Objetivo:** <uma frase> — `WORKS-<id>`
-**Repo:** `flutter-workshop-front` · base `<feature/...>` · PR para `<feature/...>` (nunca `main`, não mergear)
-**Ler antes:** `AGENTS.md` do repo
-**Escopo:** pode alterar `<arquivos>`; não alterar `<arquivos>`
-**Antes de começar:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar.
-**Decisões já tomadas:** <arquitetura/abordagem>
-**Layout & Referência visual:** <hierarquia/containers aprovados; tela/widget real ou tela-irmã do mesmo arquétipo na `main`; componentes de `lib/widgets/design_system/` a reutilizar (`WsPageHeader`, `WsCard`, `WsDialog`, etc.) respeitando `lib/core/design/ws_theme.dart`; Desktop vs Mobile; estados vazio/loading/erro — ou "sem mudança visual". Não inventar novos padrões visuais fora do brief; lacuna visual relevante → parar e sinalizar `human-gate`>
+**Goal:** <one sentence> — `WORKS-<id>`
+**Repo:** `flutter-workshop-front` · base `<feature/...>` · PR into `<feature/...>` (never `main`, do not merge)
+**Read first:** repo `AGENTS.md`
+**Scope:** allowed to edit `<files>`; do not edit `<files>`
+**Before starting:** `git fetch && git merge origin/<base>`; resolve conflicts before editing.
+**Decisions already made:** <architecture/approach>
+**Layout & Visual Reference:** <approved hierarchy/containers; real screen/widget or sibling screen of the same archetype on `main`; components from `lib/widgets/design_system/` to reuse (`WsPageHeader`, `WsCard`, `WsDialog`, etc.) following `lib/core/design/ws_theme.dart`; Desktop vs Mobile; empty/loading/error states — or "no visual change". Do not invent new visual patterns outside the brief; meaningful visual gap → stop and flag `human-gate`>
 
-**Perguntas a responder no relatório:**
-- Se `<operação>` for disparada de novo durante a anterior, o loader termina? Qual resultado vence?
-- Com `<tela>` em modo edição/formulário preenchido, o que `<recarga/navegação>` faz com os dados?
-- Se `<chamada>` falhar, o que continua na tela?
-- Alguma `Key`/comparação depende de identidade de objeto?
-- Quais identificadores `Semantics`, rotas ou textos mudaram? Rode `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD ../flutter-workshop-front` (ou `nenhum`); `grep` em `flows/` só para rotas, textos e endpoints.
-- Alguma decisão de layout/UX não estava no brief? Se sim, sinalizou como `human-gate` em vez de inventar?
+**Questions to answer in the report:**
+- If `<operation>` is triggered again while the previous one is still in flight, does the loader settle? Which result wins?
+- With `<screen>` in edit mode / form filled, what does `<reload/navigation>` do to the user's data?
+- If `<call>` fails, what remains visible on screen?
+- Does any `Key` or comparison rely on object identity?
+- Which `Semantics` identifiers, routes, or labels changed? Run `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD ../flutter-workshop-front` (or `nenhum`); use `grep` in `flows/` only for routes, labels, and endpoints.
+- Was any layout/UX decision missing from the brief? If so, did you flag `human-gate` instead of inventing?
 
-**Cenários de teste de aceite:**
-- <nome>: <ação> → <resultado esperado>
-- <corrida>: <ação durante carregamento> → loader assenta
-- <preservação>: <edição + recarga> → dados mantidos
-- <erro>: <falha na chamada> → estado anterior mantido
+**Acceptance test scenarios:**
+- <name>: <action> → <expected result>
+- <race>: <action during loading> → loader settles
+- <preservation>: <edit + reload> → user data preserved
+- <error>: <failed call> → previous valid state preserved
 
-**Validação:** `flutter pub get && dart format lib test && flutter analyze && flutter test`
+**Validation:** `flutter pub get && dart format lib test && flutter analyze && flutter test`
 
-**Relatório (pt-BR):** mudanças; arquivos; respostas às perguntas; testes (quais falham sem a correção); E2E impactado; saída dos comandos; última linha `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
+**Report:** summary of changes; files changed; answers to the questions above; tests (which ones fail without the fix); `## E2E impactado`; command outputs; final line `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.
