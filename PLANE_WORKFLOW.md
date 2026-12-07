@@ -1,59 +1,59 @@
-# Fluxo Operacional no Plane (`WORKS`)
+# Plane Operational Workflow (`WORKS`)
 
-Projeto Plane: **`WorkshopEletroluk` (`WORKS`)**.
+Plane project: **`WorkshopEletroluk` (`WORKS`)**.
 
-## 1. Onde mora cada informação
+## 1. Where Each Artifact Lives
 
-| Camada | Onde mora |
+| Layer | Location |
 | :--- | :--- |
-| **Documentação viva / PRD** | Plane → **Pages** |
-| **Agrupamento de entrega** | Plane → **Modules** |
-| **Tarefas executáveis** | Plane → **Work Items** |
-| **Dependências / Paralelismo** | Plane → **Relations** (`Blocked by` / `Blocking`) |
-| **Ideias futuras** | Plane → **Intake** |
-| **Investigações / Spikes** | Plane → **Work Item** com label `spike` |
-| **Regras de código** | Git (`<repo>/AGENTS.md`, `CONVENTIONS.md`, ADRs) |
+| **Living docs / PRDs** | Plane → **Pages** |
+| **Delivery grouping** | Plane → **Modules** |
+| **Executable tasks** | Plane → **Work Items** |
+| **Dependencies / Parallelism** | Plane → **Relations** (`Blocked by` / `Blocking`) |
+| **Future ideas** | Plane → **Intake** |
+| **Investigations / Spikes** | Plane → **Work Item** with label `spike` |
+| **Codebase rules** | Git (`<repo>/AGENTS.md`, `CONVENTIONS.md`, ADRs) |
 
-## 2. Estados, Labels e Dificuldade
+## 2. States, Labels, and Difficulty
 
-- **States:** `Backlog` → `Todo` → `In Progress` → `Human Gate / Review` → `Done` (ou `Cancelled`).
+- **States:** `Backlog` → `Todo` → `In Progress` → `Human Gate / Review` → `Done` (or `Cancelled`).
 - **Labels:**
-  - Repositório: `backend`, `frontend`, `e2e`, `infra`
-  - Controle: `human-gate`, `spike`
-  - Agente (`<harness>:<modelo>`): `pi:deepseek-v4.1`, `claude-code:opus-5.5`, `antigravity:gemini-4-neon` (indica o agente principal que executou o Work Item)
-- **Estimate (Categorias de dificuldade):** `Easy`, `Medium`, `Hard` — o mapeamento de provider/modelo por dificuldade vive em [MODEL_ROUTING.md](./MODEL_ROUTING.md).
+  - Repository: `backend`, `frontend`, `e2e`, `infra`
+  - Control: `human-gate`, `spike`
+  - Agent (`<harness>:<model>`): `pi:deepseek-v4.1`, `claude-code:opus-5.5`, `antigravity:gemini-4-neon` (identifies the primary agent that executed the Work Item)
+- **Estimate (Difficulty tiers):** `Easy`, `Medium`, `Hard` — provider/model mapping lives in [MODEL_ROUTING.md](./MODEL_ROUTING.md).
 
-## 3. Ciclo de 4 Fases
+## 3. Four-Phase Lifecycle
 
-> **Quando usar Module vs Work Item avulso:** usar **Work Item avulso** (PR direto para `main`, sem PRD/Module, mantendo revisão `Hard` antes do `Human Gate`) para 1–2 itens isolados no mesmo repositório; usar **Module** (`feature/<module-slug>`) quando houver 3+ itens, múltiplas ondas ou coordenação entre repositórios.
+> **Module vs. Standalone Work Item:** use a **Standalone Work Item** (direct PR into `main`, no PRD/Module, still keeping `Hard` review before `Human Gate`) for 1–2 isolated items in the same repository; use a **Module** (`feature/<module-slug>`) for 3+ items, multiple waves, or cross-repository coordination.
 
-1. **PRD na Page (`human-gate`):** redigir o rascunho do PRD seguindo [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) e apresentá-lo ao usuário para revisão; **nunca publicar a Page nem criar o Module no Plane antes da aprovação explícita do usuário**. Quando houver tela/modal novo ou evolução de UI relevante em `flutter-workshop-front` (ver critério em `PRD_TEMPLATE.md` §3), seguir [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) e [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) sobre a **branch base atual** (`origin/feature/<module-slug>` se existir, senão `origin/main`) — capturando antes o *baseline* PNG real via `flutter test` (`test/support/baseline_capture.dart`) quando aplicável — para apresentar um **mockup interativo (`html_render`, Desktop + Mobile, com `Atual ↔ Proposto` para evoluções)** validado via `html_preview` e sinalizando qualquer componente novo do DS antes de quebrar em Work Items. Somente após aprovado, criar a Page e o Module correspondente no Plane.
-2. **Quebra em Work Items:** revalidar o PRD contra a `main`, criar Work Items com label de repo, Estimate, *Pronto quando* verificável e relações `Blocked by`.
-   - **Task E2E do Module:** criar junto um Work Item `Atualizar flows E2E — <module>` (label `e2e`), já trazendo os **novos flows E2E** previstos nos critérios de aceite do PRD. É executado ao final do Module, após sincronizar `feature/<module-slug>` com `origin/main` (`git merge origin/main`): roda `e2e-impactado.sh` uma vez sobre o diff acumulado (`origin/main..origin/feature/<module-slug>`) para capturar flows existentes afetados por mudanças intencionais de contrato, implementa/ajusta os flows e fecha com a matriz E2E completa passando contra `feature/<module-slug>`. **Bloqueia o PR do Module para `main`.**
-   - **Exceção:** se a quebra afetar um flow usado para validar outro trabalho em andamento, corrigir imediatamente em PR próprio no `e2e-maestro`.
-3. **Orquestração:**
-   - **Abertura do Module (antes da Onda 1):** o Orquestrador cria e publica `feature/<module-slug>` a partir de `origin/main` em cada repositório afetado pelo Module.
-   - Consultar via MCP itens do Module em `Todo` cujos `Blocked by` estejam `Done`.
-   - Delegar itens independentes em paralelo (em worktrees/sub-branches separados), escolhendo provider/modelo conforme [MODEL_ROUTING.md](./MODEL_ROUTING.md). Evitar edições paralelas em arquivos compartilhados (router, DI, `ws_theme.dart`) e **colisão de Flyway na mesma onda** (serializar tasks com migration ou atribuir o número exato `V<nn>` em cada brief). Para contratos novos API ↔ Front, preferir **Onda 1 (API) → Onda 2 (Front)**; se rodarem em paralelo, travar o JSON exato de request/response e códigos de erro no PRD §2.
-   - **Higiene de worktrees:** remover cada worktree assim que o commit e o push da sub-branch forem concluídos, evitando worktrees empilhadas.
-   - **Revisão por onda (`Hard`) + check visual:** quando os sub-PRs de uma onda estiverem concluídos com CI verde, delegar 1 revisor `Hard` para o lote (`Easy`, `Medium` e `Hard`) em worktree temporária integrada a partir de `origin/feature/<module-slug>` (ver [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md) §3). Em ondas com mudança visual em `flutter-workshop-front`, o Orquestrador (ou teste temporário não commitado na worktree descartável) captura e apresenta **prints das telas alteradas** (Desktop/Mobile) ao usuário antes do merge em `feature/<module-slug>` (evitando descobrir desvios de layout só no Smoke QA). Apenas PRs com achados voltam para correção; os aprovados já seguem para fechamento e merge em `feature/<module-slug>`.
-   - **Escrita exclusiva do Orquestrador no Plane:** apenas o Agente Orquestrador altera status, vincula PRs, comenta decisões ou cria/edita Work Items no Plane. **Exceção:** o workflow de CI `plane-close-on-merge.yml` move para `Done` (e comenta) os Work Items de sub-PRs mergeados em `feature/**`; itens com label `human-gate` ou em `Human Gate / Review` só recebem comentário. Subagentes apenas executam o escopo técnico e devolvem ao Orquestrador: link do PR/branch, status dos testes/CI, indicação de migration Flyway e eventuais desvios ou `human-gate`.
-   - Passar ao subagente apenas: o Work Item, o repo alvo e o trecho relevante do PRD.
-   - Mover para `In Progress` ao começar. Em caso de divergência ou `human-gate`, parar, comentar no item e acionar o usuário.
-   - **Mudança de contrato/regra durante o Module:** tasks internas (bugfix/refactor que não mudam contrato) não tocam na Page do PRD. Se uma nova task ou decisão alterar **contrato, regra de negócio ou critério de aceite**: (1) aprovar via `human-gate` e atualizar a Page do PRD antes de delegar; (2) varrer os Work Items do Module via MCP — `Backlog`/`Todo`: atualizar descrição/*Pronto quando*/`Blocked by` (ou `Cancelled` se obsoleto); `In Progress`: cancelar o subagente e re-delegar com o brief atualizado (em `Human Gate / Review`, pedir ajuste antes do merge); `Done`: **não reabrir** — criar um novo Work Item de ajuste (delta) referenciando o anterior e ajustar `Blocked by`.
-4. **Fechamento:** vincular PR com `WORKS-<id>`, aplicar a label `<harness>:<modelo>` do agente principal, registrar o comentário padronizado de execução (e de revisão, se houver outro agente revisor), validar *Pronto quando*, mover para `Human Gate / Review` (quando aplicável) e `Done`. Como o merge de sub-PR em `feature/**` move o item para `Done` automaticamente (workflow `plane-close-on-merge.yml`, template em `templates/`), **checklist obrigatório pré-merge do Orquestrador**: nunca mergear o sub-PR antes de registrar comentário de execução, label `<harness>:<modelo>` e validar *Pronto quando*. Itens `human-gate` são mergeados pelo usuário e movidos para `Done` manualmente após a validação. Para **Work Items avulsos** (PR direto na `main`), como `plane-close-on-merge.yml` só age em `feature/**`, o Orquestrador move manualmente para `Done` após o merge na `main`. No encerramento do Module (antes do Human Gate local), reconciliar a Page do PRD com as decisões registradas nos itens fechados (sem criar task administrativa extra).
+1. **PRD on a Page (`human-gate`):** draft the PRD following [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) and present it to the user for review; **never publish the Page or create the Module in Plane before explicit user approval**. When introducing a new screen/modal or meaningful UI evolution in `flutter-workshop-front` (see criteria in `PRD_TEMPLATE.md` §3), follow [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) and [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) against the **current base branch** (`origin/feature/<module-slug>` if it exists, otherwise `origin/main`) — capturing a real baseline PNG via `flutter test` (`test/support/baseline_capture.dart`) first when applicable — to present an **interactive mockup (`html_render`, Desktop + Mobile, with `Current ↔ Proposed` toggle for evolutions)** validated via `html_preview` and flagging any new design-system component before splitting into Work Items. Only after approval, create the Page and corresponding Module in Plane.
+2. **Work Item breakdown:** revalidate the PRD against `main`, create Work Items with repo label, Estimate, verifiable *Done when* criteria, and `Blocked by` relations.
+   - **Module E2E Task:** create a companion Work Item `Update E2E flows — <module>` (label `e2e`) listing the **new E2E flows** required by the PRD acceptance criteria. It runs at the end of the Module after syncing `feature/<module-slug>` with `origin/main` (`git merge origin/main`): runs `e2e-impactado.sh` once against the accumulated diff (`origin/main..origin/feature/<module-slug>`) to catch existing flows impacted by intentional contract changes, implements/updates flows, and closes with the full E2E matrix green against `feature/<module-slug>`. **Blocks the Module PR into `main`.**
+   - **Exception:** if a breakage affects a flow actively validating other work in progress, fix it immediately in a dedicated PR in `e2e-maestro`.
+3. **Orchestration:**
+   - **Opening a Module (before Wave 1):** the Orchestrator creates and pushes `feature/<module-slug>` from `origin/main` in each repository touched by the Module.
+   - Query Plane via MCP for Module items in `Todo` whose `Blocked by` items are `Done`.
+   - Delegate independent items in parallel (in separate worktrees/sub-branches), choosing provider/model per [MODEL_ROUTING.md](./MODEL_ROUTING.md). Avoid parallel edits to shared files (router, DI, `ws_theme.dart`) and **Flyway collisions within the same wave** (serialize migration tasks or assign the exact `V<nn>` in each brief). For new API ↔ Front contracts, prefer **Wave 1 (API) → Wave 2 (Front)**; if run in parallel, pin the exact request/response JSON and error codes in PRD §2.
+   - **Worktree hygiene:** remove each worktree as soon as its sub-branch is committed and pushed to prevent stacked worktrees.
+   - **Wave review (`Hard`) + visual check:** once a wave's sub-PRs finish with green CI, delegate 1 `Hard` reviewer for the batch (`Easy`, `Medium`, and `Hard`) in a temporary integrated worktree based on `origin/feature/<module-slug>` (see [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md) §3). For waves with visual changes in `flutter-workshop-front`, the Orchestrator (or a temporary uncommitted test in the disposable worktree) captures and presents **screenshots of the changed screens** (Desktop/Mobile) to the user before merging into `feature/<module-slug>` (catching layout drift before QA smoke). Only PRs with findings go back for fixes; approved PRs proceed to closure and merge into `feature/<module-slug>`.
+   - **Orchestrator-exclusive Plane writes:** only the Orchestrator Agent updates states, links PRs, posts decision comments, or creates/edits Work Items in Plane. **Exception:** CI workflow `plane-close-on-merge.yml` moves Work Items to `Done` (and comments) when sub-PRs merge into `feature/**`; items with label `human-gate` or in `Human Gate / Review` receive a comment only. Subagents execute only the technical scope and report back to the Orchestrator: PR/branch link, test/CI status, Flyway migration indicator, and any deviations or `human-gate` flags.
+   - Pass to subagents only: the Work Item, target repository, and relevant PRD excerpt.
+   - Move items to `In Progress` when starting. On any divergence or `human-gate`, stop, comment on the item, and notify the user.
+   - **Mid-Module contract/rule changes:** internal tasks (bugfixes/refactors that do not alter contracts) do not touch the PRD Page. If a new task or decision changes a **contract, business rule, or acceptance criterion**: (1) approve via `human-gate` and update the PRD Page before delegating; (2) sweep Module Work Items via MCP — `Backlog`/`Todo`: update description/*Done when*/`Blocked by` (or `Cancelled` if obsolete); `In Progress`: cancel the subagent and re-delegate with the updated brief (if in `Human Gate / Review`, request adjustments before merge); `Done`: **do not reopen** — create a new delta Work Item referencing the previous one and update `Blocked by`.
+4. **Closure:** link the PR with `WORKS-<id>`, apply the `<harness>:<model>` label of the primary executing agent, post the standardized execution comment (and review comment if reviewed by another agent), verify *Done when*, and transition to `Human Gate / Review` (when applicable) and `Done`. Since merging a sub-PR into `feature/**` auto-moves the item to `Done` (`plane-close-on-merge.yml`, template in `templates/`), **mandatory pre-merge Orchestrator checklist**: never merge a sub-PR before posting the execution comment, applying `<harness>:<model>`, and verifying *Done when*. `human-gate` items are merged by the user and moved to `Done` manually after validation. For **standalone Work Items** (direct PR into `main`), because `plane-close-on-merge.yml` only acts on `feature/**`, the Orchestrator moves the item to `Done` manually after merge into `main`. At Module close (before local Human Gate), reconcile the PRD Page with decisions recorded in closed items (without creating an extra admin task).
 
-## 4. Template de Comentário de Execução
+## 4. Execution Comment Template
 
-Ao concluir a execução ou revisão de um Work Item, o Orquestrador registra:
+Upon completing execution or review of a Work Item, the Orchestrator posts:
 
 ```markdown
-### Registro de Execução
-- **Papel:** Execução *(ou Revisão / Spike)*
-- **Harness:** `pi` *(ou `claude-code`, `antigravity`)*
-- **Modelo:** `deepseek v4.1 flash 1017` (`effort: max`)
-- **Branch / PR:** `<branch>` (#<numero>)
-- **Resumo:** <resumo objetivo do que foi entregue ou revisado>
-- **Falhas de julgamento (revisão):** <falha → causa> *(ou `nenhuma`)*
-- **Sugestões de melhoria (revisão):** <arquivo: texto proposto> *(ou `nenhuma`)*
+### Execution Log
+- **Role:** Execution *(or Review / Spike)*
+- **Harness:** `pi` *(or `claude-code`, `antigravity`)*
+- **Model:** `deepseek v4.1 flash 1017` (`effort: max`)
+- **Branch / PR:** `<branch>` (#<number>)
+- **Summary:** <concise summary of what was delivered or reviewed>
+- **Judgment failures (review):** <failure → root cause> *(or `none`)*
+- **Improvement suggestions (review):** <file: proposed text> *(or `none`)*
 ```

@@ -1,20 +1,20 @@
-# Receita de Mockups HTML (`flutter-workshop-front`)
+# HTML Mockup Guide (`flutter-workshop-front`)
 
-Guia operacional para o Orquestrador gerar mockups HTML interativos (`html_preview` / `html_render`) com **≥90% de fidelidade visual** ao app real **Eletroluk** na Fase 1 do PRD (e capturar prints reais na Fase 3).
+Operational guide for the Orchestrator to generate interactive HTML mockups (`html_preview` / `html_render`) with **≥90% visual fidelity** to the real **Eletroluk** app in PRD Phase 1 (and capture real screenshots in Phase 3).
 
-Kit CSS/HTML copiável: [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html).
-Validação automática de drift de tokens: `bash workshop-coord/scripts/check-mockup-tokens.sh`.
+Copyable CSS/HTML kit: [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html).
+Automated token drift check: `bash workshop-coord/scripts/check-mockup-tokens.sh`.
 
 ---
 
-## 1. Baseline visual real + pré-leitura obrigatória (antes de escrever HTML)
+## 1. Real Visual Baseline + Mandatory Pre-Reading (Before Writing HTML)
 
-**Branch de referência:** usar sempre a **branch base vigente** (`origin/feature/<module-slug>` se o Module já tiver branch; senão `origin/main`). Nunca assumir `main` se a tela já evoluiu na `feature/**`.
+**Reference branch:** always use the **current base branch** (`origin/feature/<module-slug>` if the Module already has a branch; otherwise `origin/main`). Never assume `main` if the screen has already evolved on `feature/**`.
 
-### Passo A — Capturar o PNG real do app ("Antes" ou tela-irmã)
-Para **UI alterada** (e recomendado para tela-irmã), ver a tela real renderizada evita errar proporções, densidade e hierarquia:
+### Step A — Capture the Real App PNG ("Before" or Sibling Screen)
+For **modified UI** (and recommended for sibling screens), viewing the real rendered screen prevents proportion, density, and hierarchy mistakes:
 
-1. **Caminho principal (offline, ~1s, zero sujeira no Git):** escrever um teste temporário no diretório `scratch/` da conversa importando `test/support/baseline_capture.dart` (`loadRealFlutterFonts`, `withTestRoboto`, `configureBaselineViewport`, `captureBaselinePng`) + os `fakes/` e `fixtures/` de `test/support/`, e rodar:
+1. **Primary path (offline, ~1s, zero Git dirt):** write a temporary test in the conversation's `scratch/` directory importing `test/support/baseline_capture.dart` (`loadRealFlutterFonts`, `withTestRoboto`, `configureBaselineViewport`, `captureBaselinePng`) + the `fakes/` and `fixtures/` in `test/support/`, and run:
    ```bash
    FLUTTER_ROOT=$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")
    cd flutter-workshop-front && flutter test --no-pub \
@@ -22,62 +22,62 @@ Para **UI alterada** (e recomendado para tela-irmã), ver a tela real renderizad
      --dart-define=BASELINE_OUT="<scratch-dir>" \
      "<scratch-dir>/capture_baseline_test.dart"
    ```
-   - Capturar em **Desktop (`Size(1280, 900)`)** e **Mobile (`Size(390, 844)`)** usando `theme: withTestRoboto(WsTheme.light())`.
-   - **Abrir os PNGs com `read_file`** antes de escrever o HTML e usar como referência visual direta.
-2. **Fallback:** se já houver print da tela real (ou app rodando), usar o print; se a tela for muito acoplada e não compensar montar harness, seguir direto para o Passo B.
+   - Capture in **Desktop (`Size(1280, 900)`)** and **Mobile (`Size(390, 844)`)** using `theme: withTestRoboto(WsTheme.light())`.
+   - **Open the PNGs with `read_file`** before writing HTML and use them as direct visual reference.
+2. **Fallback:** if a screenshot of the real screen already exists (or the app is running), use it; if the screen is too coupled to build a quick harness, proceed directly to Step B.
 
-### Passo B — Pré-leitura de código na branch alvo
-1. **Evolução de tela/widget existente:** ler o arquivo real na branch alvo para copiar estrutura, textos, proporções e nomes exatos dos ícones (`Icons.*`).
-2. **Tela nova:** ler **1 tela-irmã do mesmo arquétipo** na branch alvo:
-   - *Listagem / busca:* `lib/pages/customers/all_customers/all_customers_page.dart` + `customer_list_card.dart`
-   - *Detalhe:* `lib/pages/service_orders/details/service_order_details_page.dart` + `widgets/order_payments_card.dart`
-   - *Formulário / cadastro:* `lib/pages/devices/device_register/` ou `lib/pages/settings/`
-   - *Modal / confirmação:* `lib/widgets/design_system/ws_dialog.dart` + `add_payment_dialog.dart`
-3. **Componentes reais ativos (consultar além de `ws_theme.dart` e `lib/widgets/design_system/`):**
-   - `lib/widgets/core/ws_scaffold.dart` (shell Desktop/Mobile — breakpoint real `constraints.maxWidth < 800`)
-   - `lib/widgets/ws_search_bar_widget.dart` (barra de busca pílula)
-   - `lib/widgets/shimmer_container.dart` (loading/skeleton real)
-   - `lib/widgets/hoverable_card.dart` (cards interativos)
+### Step B — Code Pre-Reading on the Target Branch
+1. **Evolving an existing screen/widget:** read the real file on the target branch to copy structure, labels, proportions, and exact icon names (`Icons.*`).
+2. **New screen:** read **1 sibling screen of the same archetype** on the target branch:
+   - *List / search:* `lib/pages/customers/all_customers/all_customers_page.dart` + `customer_list_card.dart`
+   - *Detail:* `lib/pages/service_orders/details/service_order_details_page.dart` + `widgets/order_payments_card.dart`
+   - *Form / registration:* `lib/pages/devices/device_register/` or `lib/pages/settings/`
+   - *Modal / confirmation:* `lib/widgets/design_system/ws_dialog.dart` + `add_payment_dialog.dart`
+3. **Active real components (consult in addition to `ws_theme.dart` and `lib/widgets/design_system/`):**
+   - `lib/widgets/core/ws_scaffold.dart` (Desktop/Mobile shell — real breakpoint `constraints.maxWidth < 800`)
+   - `lib/widgets/ws_search_bar_widget.dart` (pill search bar)
+   - `lib/widgets/shimmer_container.dart` (real loading/skeleton)
+   - `lib/widgets/hoverable_card.dart` (interactive cards)
    - `lib/widgets/service_order/` (`order_status_stripe_card.dart`, `payment_visuals.dart`, `contact_visuals.dart`, `status_selector.dart`)
    - `lib/widgets/form_fields/` (`ws_dropdown_form_field.dart`, `searchable_dropdown_form_field.dart`, `custom_text_field.dart`, `switch_form_field.dart`)
-   - **Ignorar legado (não copiar):** `rounded_filter_bar.dart`, `ws_table/`, `custom_dropdown_button_form_field.dart`, `lib/widgets/shared/`.
+   - **Ignore legacy (do not copy):** `rounded_filter_bar.dart`, `ws_table/`, `custom_dropdown_button_form_field.dart`, `lib/widgets/shared/`.
 
 ---
 
-## 2. Regras duras de fidelidade
+## 2. Hard Fidelity Rules
 
-1. **Fontes e ícones via Google Fonts CDN (1:1 com o Flutter):**
+1. **Fonts and icons via Google Fonts CDN (1:1 with Flutter):**
    ```html
    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
    <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Round" rel="stylesheet">
    ```
-   - Mapeamento exato: `Icons.foo` → `<span class="mi">foo</span>`, `Icons.foo_outlined` → `<span class="mio">foo</span>`, `Icons.foo_rounded` → `<span class="mir">foo</span>`.
-   - **Nunca usar emojis** como ícones de UI.
-   - **Usar `Material Icons` clássica (não `Material Symbols`)** — em `Material Icons`, glifos como `pix` renderizam o símbolo oficial igual ao Flutter (em `Material Symbols`, `pix` vira texto `"PIX"`).
-2. **Envolver o mockup no shell real (`WsScaffold`) e tema claro (`WsTheme.light`):**
-   - Manter `html, body { background: transparent; }` e colocar o app dentro de `.ws-app` (`background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 12px`).
-   - **Breakpoint real do `WsScaffold`:** `width < 800px` → Mobile (`AppBar` branca + `NavigationBar` inferior); `width >= 800px` → Desktop (sidebar branca à esquerda).
-   - **Telas largas em Desktop (`728px` no `html_render`):** para listagens simples, usar sidebar compacta (`196px`) ou recolhida (`68px`) + `_DesktopBackStrip`; para **layouts multi-coluna largos** (ex.: detalhe de OS com 2 colunas, grids densos), envolver `.ws-app` em `.ws-desktop-scale` (canvas real `1120px` escalado proporcionalmente para `728px`) para não achatar o Desktop em formato tablet. Manter Mobile (`375–390px`) em escala 1:1.
-3. **Geometria real do `WsTheme`:**
-   - **Todos os botões** (`FilledButton`, `OutlinedButton`, `TextButton`): pílula (`border-radius: 999px`), `font-weight: 700`, `white-space: nowrap`.
-   - **`WsCard`:** branco `#FFFFFF`, **sem sombra (`elevation: 0`)**, `1px solid #E5E7EB`, `border-radius: 12px`, `padding: 16px`.
-   - **`WsSearchBarWidget`:** cápsula `999px` com sombra sutil (`0 2px 8px rgba(0,0,0,0.04)`) e ícone `search` (`mir`).
-   - **`WsDialog`:** branco, `radius 12px`, **sem divisores**, header com `CircleAvatar(40px)` no tom semântico, `WsDialogCallout` (`#F8FAFC`, borda `#E5E7EB`, `radius 12px`) e rodapé com `OutlinedButton` + `FilledButton` pílula à direita.
-   - **Valores monetários e botões:** usar `white-space: nowrap` (espelhando `FittedBox` do Flutter).
-4. **Interatividade mínima útil:**
-   - Barra de alternância discreta fora de `.ws-app` para trocar **Desktop / Mobile** e os **estados** previstos no PRD (populado, vazio, loading/shimmer, erro/validação).
-   - **Para evolução de tela existente (obrigatório):** incluir toggle **`Atual (main/feature)` ↔ `Proposto`** (classe `.ws-diff-badge` opcional para destacar o delta) para o usuário aprovar exatamente o que muda sem redesenhar o resto.
-5. **Reutilização vs componente novo:** sinalizar no PRD se algum bloco não existe nos componentes ativos (decisão de `human-gate` antes de codar).
+   - Exact mapping: `Icons.foo` → `<span class="mi">foo</span>`, `Icons.foo_outlined` → `<span class="mio">foo</span>`, `Icons.foo_rounded` → `<span class="mir">foo</span>`.
+   - **Never use emojis** as UI icons.
+   - **Use classic `Material Icons` (not `Material Symbols`)** — in `Material Icons`, glyphs like `pix` render the official symbol matching Flutter (in `Material Symbols`, `pix` renders literal text `"PIX"`).
+2. **Wrap the mockup in the real shell (`WsScaffold`) and light theme (`WsTheme.light`):**
+   - Keep `html, body { background: transparent; }` and place the app inside `.ws-app` (`background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 12px`).
+   - **Real `WsScaffold` breakpoint:** `width < 800px` → Mobile (white `AppBar` + bottom `NavigationBar`); `width >= 800px` → Desktop (white left sidebar).
+   - **Wide Desktop screens (`728px` in `html_render`):** for simple lists, use a compact (`196px`) or collapsed (`68px`) sidebar + `_DesktopBackStrip`; for **wide multi-column layouts** (e.g., 2-column Service Order detail, dense grids), wrap `.ws-app` in `.ws-desktop-scale` (real `1120px` canvas proportionally scaled to `728px`) so Desktop does not squash into tablet proportions. Keep Mobile (`375–390px`) at 1:1 scale.
+3. **Real `WsTheme` geometry:**
+   - **All buttons** (`FilledButton`, `OutlinedButton`, `TextButton`): pill (`border-radius: 999px`), `font-weight: 700`, `white-space: nowrap`.
+   - **`WsCard`:** white `#FFFFFF`, **no shadow (`elevation: 0`)**, `1px solid #E5E7EB`, `border-radius: 12px`, `padding: 16px`.
+   - **`WsSearchBarWidget`:** `999px` capsule with subtle shadow (`0 2px 8px rgba(0,0,0,0.04)`) and `search` (`mir`) icon.
+   - **`WsDialog`:** white, `radius 12px`, **no dividers**, header with `CircleAvatar(40px)` in semantic tint, `WsDialogCallout` (`#F8FAFC`, `#E5E7EB` border, `radius 12px`), and footer with right-aligned pill `OutlinedButton` + `FilledButton`.
+   - **Currency amounts and buttons:** use `white-space: nowrap` (mirroring Flutter's `FittedBox`).
+4. **Minimal useful interactivity:**
+   - Subtle switcher bar outside `.ws-app` to toggle **Desktop / Mobile** and the **states** defined in the PRD (populated, empty, loading/shimmer, error/validation).
+   - **For evolving an existing screen (mandatory):** include a **`Current (main/feature)` ↔ `Proposed`** toggle (optional `.ws-diff-badge` class to highlight the delta) so the user can approve the exact diff without redesigning surrounding sections.
+5. **Reuse vs. new component:** call out in the PRD if any block does not exist in active components (`human-gate` decision before coding).
 
 ---
 
-## 3. Validação obrigatória antes do `html_render`
+## 3. Mandatory Validation Before `html_render`
 
-1. Salvar o HTML no diretório `scratch/` da conversa (nunca dentro dos repositórios Git).
-2. Rodar `html_preview` em **Desktop (`width: 728`)** e, quando relevante, **Mobile (`width: 390`)**.
-3. **Abrir os PNGs retornados com `read_file`** (e comparar com o PNG de *baseline* do Passo A, quando existir) para inspecionar visualmente:
-   - ícones Material carregaram (nenhum texto cru ou emoji);
-   - proporções, ordem de blocos e cores batem com o app real;
-   - nenhum botão ou valor monetário quebrou em 2 linhas indevidamente;
-   - altura (`contentHeight`) encaixa sem corte ou espaço morto excessivo.
-4. Só então chamar `html_render` usando `height` baseado no `contentHeight` validado.
+1. Save the HTML in the conversation's `scratch/` directory (never inside Git repositories).
+2. Run `html_preview` at **Desktop (`width: 728`)** and, when relevant, **Mobile (`width: 390`)**.
+3. **Open the returned PNGs with `read_file`** (and compare against the Step A baseline PNG when available) to visually verify:
+   - Material icons loaded properly (no raw ligature text or emojis);
+   - proportions, block ordering, and colors match the real app;
+   - no button or currency value wraps onto 2 lines unintentionally;
+   - height (`contentHeight`) fits without clipping or excessive dead space.
+4. Only then call `html_render` using a `height` derived from the validated `contentHeight`.

@@ -1,78 +1,78 @@
-# Política de Git, PRs e Deploys
+# Git, PR, and Deploy Policy
 
-Aplica-se aos quatro repositórios. §1–§4 valem para `workshop_rest_api` e `flutter-workshop-front`; §5 cobre as especificidades de `e2e-maestro` e `workshop-infra`. O workflow `plane-close-on-merge.yml` está presente nos quatro repos e só age em PRs para `feature/**`.
+Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `flutter-workshop-front`; §5 covers specifics for `e2e-maestro` and `workshop-infra`. The `plane-close-on-merge.yml` workflow is present in all four repos and only acts on PRs targeting `feature/**`.
 
-## 1. Branches e PRs
+## 1. Branches and PRs
 
-| Cenário | Branch | PR / Merge | Quem faz merge |
+| Scenario | Branch | PR / Merge | Who merges |
 | :--- | :--- | :--- | :--- |
-| **Module (padrão)** | `feature/<module-slug>` (a partir de `main`) | 1 PR final para `main` (`--merge`) após validação em QA | **Humano** |
-| **Work Item de Module** | `<type>/WORKS-<id>-<slug>` (a partir de `feature/<module-slug>`) | Sub-PR para `feature/<module-slug>` (CI verde) | **Agente** |
-| **Work Item avulso / Expand-Contract** | `<type>/WORKS-<id>-<slug>` (a partir de `main`) | PR direto para `main` (`--merge`) | **Humano** |
-| **Hotfix com `main` suja** | `fix/WORKS-<id>-<slug>` (a partir de `release/X.Y`) | PR para `release/X.Y` → tag patch → PR de volta na `main` | **Humano** |
+| **Module (default)** | `feature/<module-slug>` (from `main`) | 1 final PR into `main` (`--merge`) after QA validation | **Human** |
+| **Module Work Item** | `<type>/WORKS-<id>-<slug>` (from `feature/<module-slug>`) | Sub-PR into `feature/<module-slug>` (green CI) | **Agent** |
+| **Standalone Work Item / Expand-Contract** | `<type>/WORKS-<id>-<slug>` (from `main`) | Direct PR into `main` (`--merge`) | **Human** |
+| **Hotfix with dirty `main`** | `fix/WORKS-<id>-<slug>` (from `release/X.Y`) | PR into `release/X.Y` → patch tag → PR back into `main` | **Human** |
 
-### Permissões e Convenções de PR
-- **Título do PR:** usar `<type>(WORKS-<id>): <descrição curta>` (ex.: `feat(WORKS-12): adicionar filtro por status`) para vincular automaticamente GitHub ↔ Plane. Ao mergear um sub-PR em `feature/**`, o workflow `plane-close-on-merge.yml` move os `WORKS-<id>` do título/branch para `Done` e comenta o link do PR (secret `PLANE_API_KEY`).
-- **E2E impactado (obrigatório em PRs de front/API):** seção no corpo do PR listando os flows do `e2e-maestro` afetados (identificadores `Semantics`, rotas, textos ou endpoints removidos/alterados, encontrados via `bash e2e-maestro/scripts/e2e-impactado.sh`), ou `nenhum`. Se a quebra for acidental (ex.: `Semantics(identifier:)` renomeado/removido sem decisão do PRD), restaurar no próprio PR; se faltar um `Semantics(identifier:)` no front, adicioná-lo no código em vez de usar coordenadas/labels no E2E. Não editar `e2e-maestro` no mesmo PR — no início da Task E2E do Module, `e2e-impactado.sh` é rodado uma vez sobre o diff acumulado (`origin/main..origin/feature/<module-slug>`) (ver [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)).
-- **Permitido ao agente:** abrir PRs, rodar CI e **mergear sub-PRs que não apontem para `main` nem `release/*`** (com CI verde), somente após o fechamento do Work Item no Plane estar registrado. Sub-PRs de itens `human-gate` são mergeados pelo usuário.
-- **Proibido sem pedido explícito:** push direto em `main` ou `release/*`, squash/rebase em branch compartilhada, mergear PRs para `main` ou `release/*`, criar/mover/apagar tags `v*`, disparar deploy de **PRD** ou `terraform plan`/`apply`, ou relaxar políticas de GitHub Environments / ref guards.
+### Permissions and PR Conventions
+- **PR title:** use `<type>(WORKS-<id>): <short description>` (e.g., `feat(WORKS-12): add status filter`) to auto-link GitHub ↔ Plane. When a sub-PR merges into `feature/**`, `plane-close-on-merge.yml` moves any `WORKS-<id>` found in the title/branch to `Done` and comments the PR link (requires `PLANE_API_KEY` secret).
+- **E2E impact (`## E2E impactado`, required in front/API PRs):** section in the PR body listing impacted `e2e-maestro` flows (changed/removed `Semantics` identifiers, routes, labels, or endpoints found via `bash e2e-maestro/scripts/e2e-impactado.sh`), or `nenhum`. If a breakage is accidental (e.g., `Semantics(identifier:)` renamed/removed without a PRD decision), restore it in the same PR; if a `Semantics(identifier:)` is missing in the frontend, add it in code rather than using coordinates/labels in E2E. Do not edit `e2e-maestro` in the same PR — at the start of the Module's E2E Task, `e2e-impactado.sh` runs once against the accumulated diff (`origin/main..origin/feature/<module-slug>`) (see [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)).
+- **Allowed for agents:** open PRs, run CI, and **merge sub-PRs not targeting `main` or `release/*`** (with green CI), only after the Work Item closure comment/metadata is recorded in Plane. Sub-PRs for `human-gate` items are merged by the user.
+- **Forbidden without explicit request:** direct push to `main` or `release/*`, squash/rebase on a shared branch, merging PRs into `main` or `release/*`, creating/moving/deleting `v*` tags, triggering **PRD** deploys or `terraform plan`/`apply`, or relaxing GitHub Environments / ref guards.
 
-## 2. Múltiplos Modules em Paralelo
+## 2. Parallel Modules
 
-- Cada Module vive em sua própria `feature/<module-slug>` cortada da `main`.
-- Quando um Module entra na `main`, os demais `feature/*` ativos sincronizam com `git merge origin/main` (**nunca** `rebase` em branch compartilhada).
-- **Flyway:** em caso de colisão de versão de migration (`V23`), o segundo Module a entrar na `main` renumera ao sincronizar. Dentro da **mesma onda** de um Module, serializar tasks com migration ou atribuir o número `V<nn>` exato em cada brief para evitar colisão entre sub-PRs paralelos.
-- **QA único:** validar apenas um Module por vez em QA; avisar antes de sobrescrever QA em uso.
-- **Dependência entre Modules:** registrar `Blocked by` no Plane e aguardar o primeiro entrar na `main`.
+- Each Module lives on its own `feature/<module-slug>` cut from `main`.
+- When a Module merges into `main`, other active `feature/*` branches sync via `git merge origin/main` (**never** `rebase` a shared branch).
+- **Flyway:** if a migration version collides (e.g., `V23`), the second Module entering `main` renumbers when syncing. Within the **same wave** of a Module, serialize migration tasks or assign the exact `V<nn>` number in each brief to avoid collisions across parallel sub-PRs.
+- **Single QA environment:** validate only one Module in QA at a time; warn before overwriting an in-use QA environment.
+- **Cross-Module dependency:** record `Blocked by` in Plane and wait for the prerequisite Module to land on `main`.
 
-## 3. Fluxo de Deploy (QA e PRD)
+## 3. Deploy Flow (QA and PRD)
 
-1. **Sub-PRs (`feature/<module-slug>`):** apenas CI automatizado (`ci.yml`). Sem deploy de QA por sub-PR.
-2. **Validação final (1 vez por Module):**
-   - **Sincronização com `main`:** antes da Task E2E e do smoke em QA, sincronizar `feature/<module-slug>` com `origin/main` (`git merge origin/main`) nos repos do Module para resolver eventuais conflitos ou colisões de Flyway antes da validação final.
-   - **Pré-requisito:** task E2E do Module concluída (matriz E2E completa verde contra `feature/<module-slug>`).
-   - **Smoke de deploy em QA:** `workflow_dispatch` em `deploy-api-qa.yml` apontando para `feature/<module-slug>` (sem tag `-rc`). Conferir: run verde, Flyway validate OK, API healthy. QA usa dataset sintético (não restaura PRD), então serve só para validar o artefato (imagem, segredos, gateway, migrations), não o produto.
-   - **Human Gate:** validação manual dos critérios de aceite do PRD no ambiente **local** (o mesmo, similar a PRD, usado no E2E), com o Front a partir de `feature/<module-slug>`.
-   - **Migrations:** nunca editar uma migration já aplicada em QA; criar uma nova. Se acontecer, alinhar o banco de QA (schema + checksum no `flyway_schema_history`) antes do deploy.
-3. **Merge na `main` (Humano):**
-   - **API entra primeiro** (mantendo contrato aditivo compatível com o Front 1 versão atrás).
-   - **Front entra depois.**
-   - **`e2e-maestro` e `workshop-coord` entram por último** (logo após o Front, para os novos flows e docs/skills não ficarem à frente de um Front antigo na `main`).
-4. **Produção (Humano):**
-   - **API:** tag `vX.Y.Z` na `main` → `deploy-api-prod.yml` (exige: tag em `main`/`release/*`, `ci.yml` verde, aprovação no Environment `production`, e `allow_migrations=true` se houver Flyway).
-   - **Front:** tag `vX.Y.Z` na `main` (com API já em PRD) → publica `/releases/latest`.
-5. **Fechamento no Plane:** os Work Items do Module já fecham no merge dos sub-PRs; marcar o **Module** como `Done`, conferir itens `human-gate` pendentes e registrar a tag no comentário.
+1. **Sub-PRs (`feature/<module-slug>`):** automated CI only (`ci.yml`). No QA deploys per sub-PR.
+2. **Final validation (once per Module):**
+   - **Sync with `main`:** before the E2E Task and QA smoke, sync `feature/<module-slug>` with `origin/main` (`git merge origin/main`) across the Module's repos to resolve conflicts or Flyway collisions before final validation.
+   - **Prerequisite:** Module E2E task completed (full E2E matrix green against `feature/<module-slug>`).
+   - **QA deploy smoke:** `workflow_dispatch` on `deploy-api-qa.yml` pointing to `feature/<module-slug>` (no `-rc` tag). Verify: green run, Flyway validate OK, API healthy. QA uses a synthetic dataset (never restores PRD), so it validates the deployable artifact (image, secrets, gateway, migrations), not product UX.
+   - **Human Gate:** manual validation of PRD acceptance criteria in the **local** environment (PRD-like, same stack used by E2E), running the Frontend from `feature/<module-slug>`.
+   - **Migrations:** never edit a migration already applied in QA; create a new one. If it happens, align the QA database (schema + `flyway_schema_history` checksum) before deploying.
+3. **Merge into `main` (Human):**
+   - **API merges first** (keeping an additive contract compatible with the Frontend 1 version behind).
+   - **Frontend merges second.**
+   - **`e2e-maestro` and `workshop-coord` merge last** (right after Frontend, so new flows and docs/skills never get ahead of an older Frontend on `main`).
+4. **Production (Human):**
+   - **API:** tag `vX.Y.Z` on `main` → `deploy-api-prod.yml` (requires: tag on `main`/`release/*`, green `ci.yml`, `production` Environment approval, and `allow_migrations=true` if Flyway migrations are present).
+   - **Frontend:** tag `vX.Y.Z` on `main` (with API already in PRD) → publishes `/releases/latest`.
+5. **Plane closure:** Module Work Items auto-close when sub-PRs merge; mark the **Module** as `Done`, check pending `human-gate` items, and record the release tag in a comment.
 
-## 4. Regras de Segurança de Release
+## 4. Release Safety Rules
 
-- **Migrations em Modules não publicados em PRD:** enquanto o Module ainda não foi para produção, ajustes de schema devem **alterar a migration já existente** do Module em vez de criar novas migrations incrementais.
-- **Migrations em PRD são forward-only:** uma vez aplicada em produção, nunca alterar migration publicada; sempre avisar explicitamente no PR e no release quando houver migration Flyway.
-- **Paridade QA ↔ PRD:** QA deve espelhar PRD (versões de software, limites de JVM/recursos, rede); diferenças devem ser mínimas e documentadas.
-- **Expand/Contract:** quando um Module exigir deploy intermediário, o Work Item de *expand* sai como PR separado direto para `main`, sobe para PRD, e só depois o restante do Module entra.
+- **Migrations in unreleased Modules:** while a Module has not yet shipped to PRD, schema adjustments should **edit the Module's existing migration** instead of stacking incremental migrations.
+- **PRD migrations are forward-only:** once applied in production, never edit a published migration; always call out Flyway migrations explicitly in the PR and release notes.
+- **QA ↔ PRD parity:** QA should mirror PRD (software versions, JVM/resource limits, networking); differences must be minimal and documented.
+- **Expand/Contract:** when a Module requires an intermediate deploy, the *expand* Work Item ships as a standalone PR directly to `main`, deploys to PRD, and only then does the rest of the Module land.
 
-## 5. Repositórios de apoio (`e2e-maestro` e `workshop-infra`)
+## 5. Supporting Repositories (`e2e-maestro` and `workshop-infra`)
 
-### `e2e-maestro` (suíte E2E)
+### `e2e-maestro` (E2E Suite)
 
-| Cenário | Branch | PR / Merge | Quem faz merge |
+| Scenario | Branch | PR / Merge | Who merges |
 | :--- | :--- | :--- | :--- |
-| **Work Item de Module** (inclui a task E2E do Module) | `<type>/WORKS-<id>-<slug>` (a partir de `feature/<module-slug>`) | Sub-PR para `feature/<module-slug>` (checks verdes) | **Agente** |
-| **Flow quebrado bloqueando outro trabalho** (exceção de [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) §3) | `<type>/WORKS-<id>-<slug>` | Sub-PR para `feature/<module-slug>` | **Agente** |
-| Correção que precisa entrar na `main` sem Module | `fix/<slug>` a partir de `main` | PR para `main` | **Humano** |
+| **Module Work Item** (including the Module E2E task) | `<type>/WORKS-<id>-<slug>` (from `feature/<module-slug>`) | Sub-PR into `feature/<module-slug>` (green checks) | **Agent** |
+| **Broken flow blocking other work** (exception in [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) §3) | `<type>/WORKS-<id>-<slug>` | Sub-PR into `feature/<module-slug>` | **Agent** |
+| Fix that must land on `main` without a Module | `fix/<slug>` (from `main`) | PR into `main` | **Human** |
 
-- **Título:** `test(WORKS-<id>): <descrição>` (ou `fix`/`chore`).
-- **Não crie tag:** o repo não publica artefato.
-- **Impacto em flows/grupos:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (ou `--groups-only` em sub-PRs); sem `grep` manual.
-- Comandos de suíte e paralelismo: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) e `e2e-maestro/docs/quickstart.md`.
+- **Title:** `test(WORKS-<id>): <description>` (or `fix`/`chore`).
+- **Never create tags:** this repo publishes no release artifact.
+- **Impacted flows/groups:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (or `--groups-only` in sub-PRs); no manual `grep`.
+- Suite commands and parallelism: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) and `e2e-maestro/docs/quickstart.md`.
 
 ### `workshop-infra` (IaC / Tailscale)
 
-| Cenário | Branch | PR / Merge | Quem faz merge |
+| Scenario | Branch | PR / Merge | Who merges |
 | :--- | :--- | :--- | :--- |
-| Mudança de política do tailnet | `infra/<slug>` a partir de `main` | 1 PR para `main` (fmt/validate no PR) | **Humano** |
-| Aplicar a política (`operation=apply`) | — | — | **Humano** (dispatch com `plan_run_id` revisado) |
+| Tailnet policy change | `infra/<slug>` (from `main`) | 1 PR into `main` (`fmt`/`validate` in PR) | **Human** |
+| Apply policy (`operation=apply`) | — | — | **Human** (dispatch with reviewed `plan_run_id`) |
 
-- **Permitido ao agente:** editar `tailscale/policy.hujson`, rodar `terraform fmt`/`validate`, abrir PR.
-- **Proibido ao agente:** disparar `operation=plan`/`apply`, aprovar run, editar a política pelo painel da Tailscale.
-- **Política do tailnet:** um caso em `tests` no `policy.hujson` para cada acesso liberado ou negado.
-- Detalhes de fluxo, state no R2 e credenciais: [workshop-infra/AGENTS.md](../workshop-infra/AGENTS.md) e `workshop-infra/README.md`.
+- **Allowed for agents:** edit `tailscale/policy.hujson`, run `terraform fmt`/`validate`, open PR.
+- **Forbidden for agents:** trigger `operation=plan`/`apply`, approve runs, edit policy via the Tailscale admin console.
+- **Tailnet policy tests:** add one `tests` case in `policy.hujson` for every granted or denied access rule.
+- Workflow details, R2 state, and credentials: [workshop-infra/AGENTS.md](../workshop-infra/AGENTS.md) and `workshop-infra/README.md`.
