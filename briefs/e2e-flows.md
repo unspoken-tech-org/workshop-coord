@@ -35,3 +35,43 @@ O `bash e2e-maestro/scripts/check-e2e.sh` barra o que é determinístico (teto d
 **Validação:** `bash e2e-maestro/scripts/check-e2e.sh`, `bash e2e-maestro/scripts/doctor.sh` (antes de dirigir a stack), `bash e2e-maestro/scripts/run-flow.sh <flow>` para cada flow novo/alterado e matriz E2E completa (`bash e2e-maestro/scripts/run-suite.sh ...`).
 
 **Relatório (pt-BR):** flows criados/alterados; arquivos; respostas às perguntas; resultado de `check-e2e.sh` e da matriz E2E; última linha `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
+
+## Grupo ocom (WAHA) em worker efêmero
+
+O grupo `ocom` (operação comercial da OS) é o único que roda com o WhatsApp automático
+ligado: `scripts/waha-group.sh up` sobe o Fake WAHA e religa a API do ambiente com
+`WHATSAPP_PROVIDER=waha`; o `down` depois religa a API em `noop`. São **dois boots da API**
+por execução do grupo. No worker que a suíte destrói em seguida o segundo boot é
+desperdício — desde WORKS-69 o `run-suite.sh` pode pulá-lo.
+
+**O que o `run-suite.sh --jobs N` já garante sozinho** (não precisa fazer nada):
+
+- `ocom` é sempre o **último** grupo da fila do worker que o recebe (`G` fica logo antes);
+- com 2+ workers ativos o `ocom` **não cai no `w1`** (o único worker que a suíte não
+  derruba) — ele vai para um worker efêmero `k >= 2`;
+- sendo o último grupo de um worker efêmero (API subida por esta execução, sem
+  `--keep-workers`), o teardown roda com `E2E_WAHA_SKIP_TEARDOWN_REBOOT=1`: derruba o Fake
+  WAHA e limpa `waha-group.state`, mas não religa a API — ela cai no `workers-down.sh`
+  (1 boot economizado; o log do worker registra a decisão).
+
+**Regras para agentes e desenvolvedores:**
+
+- **Nunca** exporte `E2E_WAHA_SKIP_TEARDOWN_REBOOT=1` à mão em worker reutilizado, no
+  `w1`, com `E2E_KEEP_WORKERS=1`/`--keep-workers` ou em uso manual
+  (`waha-group.sh up … down`): sem o reboot de restauração a API fica com
+  `WHATSAPP_PROVIDER=waha` apontando para um Fake WAHA que já morreu, e todo flow que
+  espera `noop`/`DISABLED` falha por motivo falso. Com a variável ausente (ou `=0`) o
+  `down` faz o teardown completo, que é o padrão correto fora do worker efêmero.
+- Só use a variável quando a API for mesmo derrubada na sequência (ex.: um
+  `workers-down.sh --only <k>` logo depois). É uma otimização de tempo, não um estado
+  normal.
+- **Nunca rode nada depois do `ocom` com o reboot pulado** — em especial o `ocomoff`
+  (bloqueios com WhatsApp desconectado): ele exige a API em `noop` e precisa rodar
+  **antes** do `ocom`. Se precisar rodar os dois num worker só, passe-os na ordem
+  `ocomoff ocom` (o escalonador paralelo já faz isso) e deixe o reboot completo ligado,
+  ou rode o `ocomoff` antes em outra execução.
+- Fluxo avulso que precisa do WAHA continua sendo `waha-group.sh up`, `run-flow.sh …`,
+  `waha-group.sh down` (sem a variável).
+- **Validação** (não toca na stack): `bash e2e-maestro/scripts/test-lpt.sh` (ordem/alocação
+  do `ocom`), `bash e2e-maestro/scripts/tests/test-waha-teardown.sh` (ramos do teardown) e
+  `bash e2e-maestro/scripts/check-e2e.sh`, que roda os dois.
