@@ -45,7 +45,8 @@ bash e2e-maestro/scripts/db-seed.sh --reset
 Run the read-only health check before driving any scenario or whenever behavior looks off:
 
 ```bash
-bash e2e-maestro/scripts/doctor.sh                   # full stack
+bash e2e-maestro/scripts/doctor.sh                   # full stack + effective context
+bash e2e-maestro/scripts/doctor.sh --context-only    # effective stack context only (offline/read-only)
 bash e2e-maestro/scripts/doctor.sh --backend-only    # API + DB only
 ```
 
@@ -55,7 +56,7 @@ bash e2e-maestro/scripts/doctor.sh --backend-only    # API + DB only
 
 ### UI flows (Maestro + Flutter Web)
 
-- Always use stable `Semantics(identifier:)` selectors (`id:`); never use `point:` coordinates.
+- Always use stable `Semantics(identifier:)` selectors (`id:`); never use `point:` coordinates. Lookup available IDs deterministically with `bash e2e-maestro/scripts/semantics-index.sh --filter <pattern>`.
 - Impacted groups/flows from a Front/API diff (use `--groups-only` on sub-PRs; full matrix on Module close):
   ```bash
   bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD --api ../workshop_rest_api --groups
@@ -66,8 +67,10 @@ bash e2e-maestro/scripts/doctor.sh --backend-only    # API + DB only
   bash e2e-maestro/scripts/run-flow.sh e2e-maestro/flows/<flow>.yaml
   bash e2e-maestro/scripts/run-suite.sh smoke
   ```
-- Full suite or targeted groups (parallel workers — requires Worker 1 up first; `--jobs 4` is the validated sweet spot, with `ocom` scheduled last on an ephemeral worker):
+- Full suite or targeted groups (parallel workers — `--jobs 4` is the validated sweet spot, with `ocom` scheduled last on an ephemeral worker). Prefer `run-matrix.sh` for 1-command bootstrap/teardown in worktrees (starts only missing `w1` processes, tears down only what it started, never touches `e2e-maestro-db`):
   ```bash
+  bash e2e-maestro/scripts/run-matrix.sh --jobs 4 [--api-dir <dir> --front-dir <dir> --session <id>]
+  # Or if Worker 1 is already up:
   bash e2e-maestro/scripts/run-suite.sh --jobs 4
   ```
 - Focus-flake diagnostic: if a new flow fails with `no focused element` on `inputText`/`eraseText`, re-test with `MAESTRO_WEB_POINTER_MOVE_MODE=fixed` to confirm whether selective pointer-move (`default: selective`) caused it.
