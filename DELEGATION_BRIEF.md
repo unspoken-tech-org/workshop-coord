@@ -15,7 +15,7 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 5. **Contrato externo é invariante salvo decisão explícita.** Formato salvo na API, rotas e identificadores usados por E2E não mudam sem estar no brief; mudança declarada vira "E2E impactado". *Ex.: PR front#94 removeu `body.badge.*` usados pelo flow f26.*
 6. **Comportamento só existe se um teste o prova.** Toda correção vem com um teste que falha sem ela. Antes de apagar um teste, aponte por nome o teste que continua provando cada comportamento ainda vivo; um caso por linha, nunca agregado.
 7. **Decisão de arquitetura e layout/UX é do coordenador (aprovada pelo usuário).** O brief entrega a decisão tomada; o subagente executa — se encontrar lacuna visual relevante não coberta por `CONVENTIONS.md` ou pela referência do brief, para e sinaliza `human-gate` em vez de inventar.
-8. **Remoção não deixa referência.** Ao remover um símbolo, atualize no mesmo PR toda doc do repo que o cita (`CONVENTIONS.md`, `AGENTS.md`).
+8. **Remoção e mudança de contrato não deixam referência defasada.** Ao remover um símbolo ou alterar flags/CLIs operacionais da stack, atualize no mesmo PR/Module toda doc de entrada que os cita (`CONVENTIONS.md`, `AGENTS.md`, `SKILL.md`, `docs/quickstart.md`).
 
 ## 2. Montagem do brief
 
@@ -24,7 +24,7 @@ Cada axioma traz o caso real que o originou. Caso novo: vira exemplo de um axiom
 3. Escrever os **cenários de teste de aceite** (nome + comportamento esperado). Obrigatório: o subagente implementa até eles passarem e pode acrescentar outros.
 4. Preencher escopo (arquivos permitidos/proibidos — evitando sobreposição em arquivos compartilhados na mesma onda; quando houver migration Flyway em paralelo, fixar o número exato `V<nn>` no brief; quando API e Front rodarem em paralelo, fixar JSON de request/response e códigos de erro), branch base/destino, comandos de validação e formato de relatório do template.
 5. **Primeiro passo do brief:** `git fetch && git merge origin/<base>`; resolver conflito antes de editar código.
-6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD <repo-front>` (sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
+6. **Fechar o brief com as duas linhas verificáveis:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (ou `--groups-only` para rodar só os grupos afetados; sem `grep` manual em `flows/`) e `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
 
 ## 3. Revisão por onda
 

@@ -9,7 +9,9 @@ Run every command from the workspace root (`workshop-fe-be`). Never point verifi
 
 ## 1. Surface & Isolation
 
-- **Full-stack surface (default):** Flutter Web (`http://localhost:3000`) → Fault Proxy (`127.0.0.1:8086`) → Spring Boot API (`127.0.0.1:8085`) → isolated `tmpfs` PostgreSQL (`127.0.0.1:5545/workshop_db`).
+- **Full-stack surface (default):** Flutter Web (`https://w1-web.<session>.localhost` via `portless` HTTPS when in `PATH`, or `http://localhost:3000` with `E2E_USE_PORTLESS=0`) → Fault Proxy → Spring Boot API (JAR cached by SHA in `~/.cache/e2e-maestro/api-jars/`) → isolated `tmpfs` PostgreSQL (`127.0.0.1:5545/workshop_db`).
+- **Web mode (`E2E_WEB_MODE`):** defaults to `profile` (single SHA-cached `flutter build web --profile` served per worker via `scripts/web-server.py` with `window.__E2E_CONFIG__`); opt out to legacy `flutter run` via `E2E_WEB_MODE=dev`.
+- **Worktrees & parallel sessions:** override target checkouts with caller-exported `API_DIR`, `FRONT_DIR`, and isolate concurrent sessions on the same host with `E2E_SESSION_ID=<slug>` (avoids `portless` route collisions).
 - **Backend-only surface (`--backend-only`):** Spring Boot API + `tmpfs` PostgreSQL (use for Wave 1 API changes before UI exists).
 - **Concurrency rule:** `AuthService.authenticate` increments `token_version` even for `ADMIN` keys. Never run two flows concurrently against the same stack/DB with `E2E_ADMIN_API_KEY`. For parallel runs, use `run-suite.sh --jobs N` (separate DB/ports/`E2E_RUNS_DIR`) or dedicated keys via `e2e-maestro/scripts/keygen.sh`.
 - **Secrets hygiene:** Never print `.env` or `E2E_ADMIN_API_KEY` in logs or reports.
@@ -54,19 +56,21 @@ bash e2e-maestro/scripts/doctor.sh --backend-only    # API + DB only
 ### UI flows (Maestro + Flutter Web)
 
 - Always use stable `Semantics(identifier:)` selectors (`id:`); never use `point:` coordinates.
-- Impacted flows from a Front diff:
+- Impacted groups/flows from a Front/API diff (use `--groups-only` on sub-PRs; full matrix on Module close):
   ```bash
-  bash e2e-maestro/scripts/e2e-impactado.sh origin/main..HEAD flutter-workshop-front
+  bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD --api ../workshop_rest_api --groups
+  bash e2e-maestro/scripts/run-suite.sh $(bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD --api ../workshop_rest_api --groups-only)
   ```
 - Single flow or quick smoke (5 high-coverage flows):
   ```bash
   bash e2e-maestro/scripts/run-flow.sh e2e-maestro/flows/<flow>.yaml
   bash e2e-maestro/scripts/run-suite.sh smoke
   ```
-- Full suite or targeted groups (parallel workers when needed):
+- Full suite or targeted groups (parallel workers — requires Worker 1 up first; `--jobs 4` is the validated sweet spot, with `ocom` scheduled last on an ephemeral worker):
   ```bash
-  bash e2e-maestro/scripts/run-suite.sh --jobs 2
+  bash e2e-maestro/scripts/run-suite.sh --jobs 4
   ```
+- Focus-flake diagnostic: if a new flow fails with `no focused element` on `inputText`/`eraseText`, re-test with `MAESTRO_WEB_POINTER_MOVE_MODE=fixed` to confirm whether selective pointer-move (`default: selective`) caused it.
 - If a flow changes fault proxy mode (`502`, `403html`, `403json`, `refresh400`), always restore:
   ```bash
   bash e2e-maestro/scripts/proxy-mode.sh pass
@@ -110,14 +114,15 @@ mkdir -p "$EVIDENCE_DIR"
 
 ## 6. Cleanup
 
-Tear down only the processes started by this stack (PID-based scripts; never `pkill` by process name). Run cleanup even after failed iterations so ports/containers are not stranded:
+Tear down only the processes started by this stack (PID-based scripts; never `pkill` by process name). Run cleanup even after failed iterations so ports/routes/containers are not stranded:
 
 ```bash
 bash e2e-maestro/scripts/workers-down.sh   # if --jobs was used
 bash e2e-maestro/scripts/web-stop.sh
 bash e2e-maestro/scripts/proxy-stop.sh
 bash e2e-maestro/scripts/api-stop.sh
+# Only run db-down.sh if no other session/worktree on this host is using e2e-maestro-db:
 bash e2e-maestro/scripts/db-down.sh
 ```
 
-After cleanup, verify the proof survived (`ls -la "$EVIDENCE_DIR"`).
+After cleanup, verify `portless list` has no leftover routes from your session and that the proof survived (`ls -la "$EVIDENCE_DIR"`).
