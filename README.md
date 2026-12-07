@@ -32,6 +32,7 @@ This repository serves as the **single source of truth** for cross-repo rules, h
 - **Prefer Code Over Prose ([`scripts/`](./scripts/)):**
   - [`scripts/check-agents.sh`](./scripts/check-agents.sh) enforces `AGENTS.md` size budgets (≤85 lines / ≤5,000 bytes), required sections, `CLAUDE.md` pointers, relative doc links across all 5 repos, and single-source commit rules.
   - [`scripts/check-mockup-tokens.sh`](./scripts/check-mockup-tokens.sh) verifies that CSS tokens in [`templates/ws-mockup-kit.html`](./templates/ws-mockup-kit.html) stay 1:1 in sync with `WsColors` and `WsRadius` in `flutter-workshop-front`.
+  - [`scripts/check-workspace.sh`](./scripts/check-workspace.sh) audits main checkouts, worktrees, and skill symlinks across the 5 repositories (`--clean` safely prunes pushed worktrees and stale local branches).
 - **Real End-to-End Verification ([`skills/verify-workshop/SKILL.md`](./skills/verify-workshop/SKILL.md)):**
   - Standardizes how agents boot, health-check (`doctor.sh`), drive, triage, and tear down the isolated full-stack E2E harness (`Flutter Web → Fault Proxy → Spring Boot → tmpfs PostgreSQL`) without touching QA or production databases.
 
@@ -52,7 +53,7 @@ This repository serves as the **single source of truth** for cross-repo rules, h
 | [`briefs/`](./briefs/) | Reusable delegation brief templates (`back`, `front`, `e2e`) |
 | [`skills/verify-workshop/SKILL.md`](./skills/verify-workshop/SKILL.md) | Full-stack verification skill wired to `e2e-maestro` |
 | [`templates/`](./templates/) | Single-source commit guide, `plane-close-on-merge.yml` CI workflow, and HTML mockup kit |
-| [`scripts/`](./scripts/) | Automated governance checks (`check-agents.sh`, `check-mockup-tokens.sh`) |
+| [`scripts/`](./scripts/) | Automated governance checks (`check-agents.sh`, `check-mockup-tokens.sh`, `check-workspace.sh`) |
 
 ---
 
@@ -62,6 +63,7 @@ From the multi-repo workspace root (where sibling repositories are checked out s
 
 ```bash
 bash workshop-coord/scripts/check-agents.sh
+bash workshop-coord/scripts/check-workspace.sh
 ```
 
 This validates `AGENTS.md` budgets, required sections, `CLAUDE.md` pointers, cross-repo markdown links, single-source `commits.md`, and design-token parity with `flutter-workshop-front`.

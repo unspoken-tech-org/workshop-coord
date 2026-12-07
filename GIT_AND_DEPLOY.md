@@ -76,3 +76,9 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 - **Forbidden for agents:** trigger `operation=plan`/`apply`, approve runs, edit policy via the Tailscale admin console.
 - **Tailnet policy tests:** add one `tests` case in `policy.hujson` for every granted or denied access rule.
 - Workflow details, R2 state, and credentials: [workshop-infra/AGENTS.md](../workshop-infra/AGENTS.md) and `workshop-infra/README.md`.
+
+## 6. Main Checkout and Worktree Hygiene
+
+- **Main checkouts always on clean `main`:** all 5 repositories under `<workspace-root>/` must stay on `main` synced with `origin/main`, with no in-progress edits. All branch work (`feature/*`, `feat/*`, `fix/*`, `docs/*`, `chore/*`) must happen in an isolated worktree (`isolation: "worktree"` in T3 Code or `git worktree add`).
+- **Checkout-free auditing:** when inspecting a feature branch from the multi-repo root, always read `origin/<branch>` (never assume the main directory is checked out to that branch).
+- **Diagnostics and safe cleanup:** run `bash workshop-coord/scripts/check-workspace.sh` to verify the state of all 5 main checkouts and skill symlinks, or `bash workshop-coord/scripts/check-workspace.sh --clean` to remove clean/pushed worktrees, prune stale local branches, and fast-forward `main`.
