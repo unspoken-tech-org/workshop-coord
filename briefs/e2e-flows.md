@@ -10,8 +10,8 @@ Copiar, preencher os `<...>` e apagar o que não se aplica.
 **Alvo da suíte:** stack rodando contra `origin/feature/<module-slug>` (já sincronizada com `origin/main` na API e no Front).
 **Decisões já tomadas:**
 - **Flows novos (PRD):** `<listar fluxos críticos previstos nos critérios de aceite>`
-- **Flows impactados:** rodar `bash e2e-maestro/scripts/e2e-impactado.sh origin/main..origin/feature/<module-slug> flutter-workshop-front` e checar rotas/textos/endpoints alterados no PRD.
-- **Regras de escrita:** usar sempre `Semantics(identifier:)` (`id:`), nunca `point:`; respeitar execução sequencial por stack com chave padrão (`run-suite.sh --jobs N` ou `scripts/keygen.sh`); restaurar `proxy-mode.sh pass` se alterar o proxy; em falhas, triar via `triage.sh` → `trace.sh` → `api-log.sh` (sem ler logs brutos).
+- **Flows impactados:** rodar `bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..origin/feature/<module-slug> --api ../workshop_rest_api --groups` e checar rotas/textos/endpoints alterados no PRD.
+- **Regras de escrita:** consultar identificadores existentes via `bash e2e-maestro/scripts/semantics-index.sh --filter <re>` antes de escrever flows; usar sempre `Semantics(identifier:)` (`id:`), nunca `point:`; registrar todo flow novo em um grupo de `scripts/run-suite.sh` (`check-e2e.sh` bloqueia flows órfãos e seletores `id:` ausentes no Flutter); respeitar execução sequencial por stack com chave padrão (`run-matrix.sh --jobs 4` ou `run-suite.sh --jobs N` ou `scripts/keygen.sh`); restaurar `proxy-mode.sh pass` se alterar o proxy; em falhas, triar via `triage.sh` → `trace.sh` → `api-log.sh` (sem ler logs brutos).
 
 ## Grupos E2E por impacto (sub-PRs)
 
@@ -55,7 +55,7 @@ O `bash e2e-maestro/scripts/check-e2e.sh` barra o que é determinístico (teto d
 **Flows / cenários de aceite:**
 - <flow-novo-ou-alterado.yaml>: <passo principal> → <asserção final esperada>
 
-**Validação:** `bash e2e-maestro/scripts/check-e2e.sh`, `bash e2e-maestro/scripts/doctor.sh` (antes de dirigir a stack), `bash e2e-maestro/scripts/run-flow.sh <flow>` para cada flow novo/alterado e matriz E2E completa (`bash e2e-maestro/scripts/run-suite.sh ...`).
+**Validação:** `FRONT_DIR=<caminho-do-front> bash e2e-maestro/scripts/check-e2e.sh` (passar `FRONT_DIR` quando em worktree para o check `4m` de `Semantics` não cair em `SKIP`), `bash e2e-maestro/scripts/doctor.sh` (antes de dirigir a stack), `bash e2e-maestro/scripts/run-flow.sh <flow>` para cada flow novo/alterado e matriz E2E completa (`bash e2e-maestro/scripts/run-matrix.sh --jobs 4 [--api-dir ... --front-dir ... --session ...]`, ou `run-suite.sh --jobs 4` se o `w1` já estiver de pé).
 
 **Relatório (pt-BR):** flows criados/alterados; arquivos; respostas às perguntas; resultado de `check-e2e.sh` e da matriz E2E; última linha `PR <URL>, head <SHA>, checks and reviews <estado>, model <harness:modelo> effort <n>`.
 

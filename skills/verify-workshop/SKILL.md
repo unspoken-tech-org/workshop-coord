@@ -38,7 +38,7 @@ bash e2e-maestro/scripts/api-start.sh                # or: --ref <branch|tag|sha
 bash e2e-maestro/scripts/db-seed.sh --reset
 ```
 
-**Ready means usable:** `api-start.sh` waits for `/actuator/health`, `db-seed.sh --reset` confirms Flyway migrations + base seed, and `web-start.sh` waits for `is being served at` + HTTP 200. Confirm with **Doctor** before driving.
+**Ready means usable:** `api-start.sh` waits for `/actuator/health`, `db-seed.sh --reset` confirms Flyway migrations + base seed, and `web-start.sh` waits for HTTP 200 on the served bundle (`web-server.py` with `window.__E2E_CONFIG__` in default `E2E_WEB_MODE=profile`, or `"is being served at"` in legacy `E2E_WEB_MODE=dev`). Confirm with **Doctor** before driving.
 
 ## 3. Doctor (Run First)
 
@@ -90,7 +90,7 @@ bash e2e-maestro/scripts/sql.sh "SELECT id, status FROM devices ORDER BY id DESC
 
 ### Failure triage (context economy)
 
-Never dump raw `.runs/proxy-trace.jsonl`, `maestro.log`, `commands.json`, or full `api.log`/`web.log`. Use the lean chain:
+Never dump raw `.runs/proxy-trace.jsonl`, `maestro.log`, `commands.json`, or full `api.log`/`web.log`. Use the lean chain (`triage.sh` also emits deterministic section-4 hints: `MAESTRO_WEB_POINTER_MOVE_MODE=fixed` on focus/input failures and `semantics-index.sh` on missing selectors):
 
 ```bash
 bash e2e-maestro/scripts/triage.sh
