@@ -3,6 +3,7 @@
 - **Plane Module:** `<module-name>`
 - **Affected repositories:** `workshop_rest_api`, `flutter-workshop-front` *(adjust as needed)*
 - **Status:** Draft | In Review | Approved
+- **Baseline versions:** *(paste the output of `bash workshop-coord/scripts/prd-baseline.sh` — latest tag, commits ahead of it, and the full `origin/main` HEAD SHA the PRD was drafted on, for API and Front; add other affected repos as arguments. Never derive it from the local `main`. Refresh it when the PRD is revalidated before the Work Item breakdown.)*
 
 ---
 

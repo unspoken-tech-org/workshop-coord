@@ -16,6 +16,7 @@ Entry point for orchestrator agents and multi-repo sessions in `workshop-fe-be`.
 
 - Validate all `AGENTS.md` budgets, links, and `CLAUDE.md` pointers: `bash workshop-coord/scripts/check-agents.sh`
 - Check main checkouts, worktrees, and skill symlinks (`--clean` prunes safe ones): `bash workshop-coord/scripts/check-workspace.sh`
+- Print the PRD "Baseline versions" line (API/Front tag, commits ahead, and `origin/main` HEAD SHA): `bash workshop-coord/scripts/prd-baseline.sh`
 
 ## Golden Rules
 
