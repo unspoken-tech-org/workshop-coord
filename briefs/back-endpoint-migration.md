@@ -27,6 +27,6 @@ Copy, fill in `<...>`, and delete what does not apply.
 - <concurrency/error>: <retry or intermediate failure> → <consistent state / rollback>
 - <compatibility>: <client sending/reading previous format> → <continues working>
 
-**Validation:** `./gradlew spotlessApply && ./gradlew check && ./gradlew :apps:api:test :apps:api:integrationTests`
+**Validation:** `./gradlew spotlessApply && ./gradlew check && ./gradlew :apps:api:test :apps:api:integrationTests && bash scripts/lint-openapi.sh --no-export` (the last one lints the routes against `.spectral.yaml`; run it before opening the PR)
 
 **Report:** summary of changes; files changed; answers to the questions above; tests (which ones fail without the fix); Flyway migration indicator (`yes: <file>` or `no`); `## E2E impactado`; command outputs; final line `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.
