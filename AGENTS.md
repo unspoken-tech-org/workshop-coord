@@ -16,11 +16,12 @@ Entry point for orchestrator agents and multi-repo sessions in `workshop-fe-be`.
 
 - Validate all `AGENTS.md` budgets, links, and `CLAUDE.md` pointers: `bash workshop-coord/scripts/check-agents.sh`
 - Check main checkouts, worktrees, and skill symlinks (`--clean` prunes safe ones): `bash workshop-coord/scripts/check-workspace.sh`
+- Fast-forward clean `main` checkouts to `origin/main` (deletes nothing; silent when up to date): `bash workshop-coord/scripts/check-workspace.sh --sync`
 - Print the PRD "Baseline versions" line (API/Front tag, commits ahead, and `origin/main` HEAD SHA): `bash workshop-coord/scripts/prd-baseline.sh`
 
 ## Golden Rules
 
-1. **Current code on `main` always wins** over any outdated doc, Page, or Work Item. Revalidate before implementing.
+1. **Current code on `main` always wins** over any outdated doc, Page, or Work Item. Revalidate before implementing. The local `main` falls behind (merges happen on GitHub): run `bash workshop-coord/scripts/check-workspace.sh --sync` at session start and before drafting a PRD, splitting Work Items, or writing a brief. For any repo it reports `NOT SYNCED`, read `origin/main` (`git show origin/main:<path>`), never the working tree.
 2. **Context economy:** read only the current task scope. When delegating to subagents, pass only the Work Item, target repo, and relevant PRD excerpt.
 3. **Human gates (`human-gate`):** never proceed without explicit user confirmation on publishing PRDs in Plane, QA sign-offs, merges to `main`/`release/*`, `v*` tags, PRD deploys, or product/visual decisions.
 4. **Plane is the single source of truth:** keep `In Progress`, `Human Gate / Review`, `Done`, and decision comments updated via MCP (exception: CI moves items to `Done` when sub-PRs merge into `feature/**`). If a task has no Work Item, ask before creating one.

@@ -19,15 +19,20 @@ REPOS=(
 
 DO_FETCH=0
 DO_CLEAN=0
+DO_SYNC=0
 
 for arg in "$@"; do
   case "$arg" in
     --fetch) DO_FETCH=1 ;;
     --clean) DO_CLEAN=1; DO_FETCH=1 ;;
+    --sync) DO_SYNC=1 ;;
     -h|--help)
-      echo "Usage: $0 [--fetch] [--clean]"
+      echo "Usage: $0 [--fetch] [--clean] | --sync"
       echo "  --fetch  Run git fetch --prune origin in all 5 repos before checking."
       echo "  --clean  Safely remove clean/pushed T3 worktrees, prune metadata, delete merged/gone/t3/* branches, and ff-pull clean main checkouts."
+      echo "  --sync   Only fetch and fast-forward each main checkout that is on main with no tracked changes."
+      echo "           Deletes nothing. Silent when all are up to date; prints one line per updated or"
+      echo "           unsynced repo, and exits 1 if any main checkout is still behind origin/main."
       exit 0
       ;;
     *)
@@ -36,6 +41,44 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+if [[ "$DO_SYNC" -eq 1 ]]; then
+  sync_fail=0
+  for repo in "${REPOS[@]}"; do
+    rp="$ROOT_DIR/$repo"
+    if ! git -C "$rp" rev-parse --git-dir >/dev/null 2>&1; then
+      echo "$repo: NOT SYNCED — not a git repository at $rp"
+      sync_fail=1
+      continue
+    fi
+    if ! git -C "$rp" fetch --prune --quiet origin; then
+      echo "$repo: NOT SYNCED — git fetch failed"
+      sync_fail=1
+      continue
+    fi
+    behind="$(git -C "$rp" rev-list --count main..origin/main 2>/dev/null || echo '?')"
+    [[ "$behind" == "0" ]] && continue
+    branch="$(git -C "$rp" symbolic-ref --short HEAD 2>/dev/null || echo 'DETACHED')"
+    if [[ "$branch" != "main" ]]; then
+      echo "$repo: NOT SYNCED — checkout is on '$branch'; local main is $behind behind origin/main (read origin/main explicitly)"
+      sync_fail=1
+      continue
+    fi
+    if [[ -n "$(git -C "$rp" status --porcelain --untracked-files=no)" ]]; then
+      echo "$repo: NOT SYNCED — main has tracked changes; $behind behind origin/main (read origin/main explicitly)"
+      sync_fail=1
+      continue
+    fi
+    before="$(git -C "$rp" rev-parse --short HEAD)"
+    if git -C "$rp" merge --ff-only --quiet origin/main >/dev/null 2>&1; then
+      echo "$repo: main $before → $(git -C "$rp" rev-parse --short HEAD) (+$behind)"
+    else
+      echo "$repo: NOT SYNCED — fast-forward failed (local main diverged from origin/main)"
+      sync_fail=1
+    fi
+  done
+  exit "$sync_fail"
+fi
 
 if [[ "$DO_CLEAN" -eq 1 ]]; then
   echo "==> Cleaning safe T3 worktrees in $T3_WT_BASE ..."
