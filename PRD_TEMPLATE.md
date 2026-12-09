@@ -12,6 +12,7 @@
 
 ## 2. Business Rules and Contracts
 > Endpoints, payloads, states, validations, permission rules, database/Flyway impacts. When API and Frontend run **in parallel within the same wave** on a new contract, pin the **exact request/response JSON and HTTP error codes** here.
+> - **New routes:** check each path against `workshop_rest_api/.spectral.yaml` before approval (plural first segment, kebab-case, no verbs). CI rejects the rest, and the exception list is for legacy routes only.
 > - **API → Frontend compatibility:** API always deploys first; keep contracts **additive** and compatible with the Frontend 1 version behind. If an incompatible change is required, specify the *expand/contract* plan (with a separate *expand* Work Item).
 
 ## 3. UI / Layout and Visual Flow *(required if there is any visual change in `flutter-workshop-front`)*
