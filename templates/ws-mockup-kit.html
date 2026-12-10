@@ -11,30 +11,31 @@
 <style>
   /* === WS DESIGN SYSTEM TOKENS (espelho 1:1 de lib/core/design/) === */
   :root {
-    --ws-primary: #3F51B5;
-    --ws-primary-dark: #303F9F;
-    --ws-primary-light: #C5CAE9;
+    --ws-primary: #4338CA;
+    --ws-primary-dark: #312E81;
+    --ws-primary-light: #E0E7FF;
     --ws-primary-tint: #EEF2FF;
     --ws-primary-border: #C7D2FE;
-    --ws-secondary-dark: #388E3C;
+    --ws-secondary-dark: #15803D;
 
-    --ws-text-primary: #111827;
-    --ws-text-secondary: #6B7280;
-    --ws-text-muted: #9CA3AF;
-    --ws-border: #E5E7EB;
-    --ws-surface-subtle: #F8FAFC;
+    --ws-text-primary: #0B1220;
+    --ws-text-secondary: #374151;
+    --ws-text-muted: #4B5563;
+    --ws-border: #E2E8F0;
+    --ws-surface-subtle: #F6F8FA;
     --ws-surface: #FFFFFF;
 
-    --ws-warranty-bg: #DCFCE7;
-    --ws-warranty-border: #86EFAC;
-    --ws-warranty-text: #166534;
-    --ws-warning-tint: #FEF3C7;
-    --ws-warning-border: #FCD34D;
-    --ws-warning-text: #B45309;
-    --ws-danger-tint: #FEE2E2;
-    --ws-danger-border: #FCA5A5;
+    --ws-warranty-bg: #ECFDF5;
+    --ws-warranty-border: #A7F3D0;
+    --ws-warranty-text: #065F46;
+    --ws-warning-tint: #FFFBEB;
+    --ws-warning-border: #FDE68A;
+    --ws-warning-text: #92400E;
+    --ws-danger-tint: #FEF2F2;
+    --ws-danger-border: #FECACA;
     --ws-danger-text: #991B1B;
-    --ws-danger: #D32F2F;
+    --ws-danger: #DC2626;
+    --ws-error: #B91C1C;
 
     --ws-radius-xs: 6px;
     --ws-radius-sm: 8px;
@@ -78,7 +79,7 @@
     padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   }
   .mockup-seg button.active {
-    background: var(--primary, #3F51B5); color: var(--primary-foreground, #fff);
+    background: var(--primary, #4338CA); color: var(--primary-foreground, #fff);
   }
   .mockup-stage { display: flex; justify-content: center; }
 
@@ -147,7 +148,7 @@
   .ws-back-strip {
     height: 44px; padding: 0 18px; background: var(--ws-surface);
     border-bottom: 1px solid var(--ws-border);
-    display: flex; align-items: center; gap: 8px; font-size: 13.5px;
+    display: flex; align-items: center; gap: 8px; font-size: 14px;
   }
   .ws-back-btn { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ws-text-primary); }
 
@@ -178,8 +179,8 @@
   .ws-page-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
   .ws-page-header > div { flex: 1; min-width: 0; }
   .ws-app.mobile .ws-page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .ws-page-title { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0; color: var(--ws-text-primary); }
-  .ws-page-subtitle { font-size: 14px; line-height: 1.45; color: var(--ws-text-secondary); margin: 4px 0 0; }
+  .ws-page-title { font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.5px; margin: 0; color: var(--ws-text-primary); }
+  .ws-page-subtitle { font-size: 15px; line-height: 1.45; color: var(--ws-text-secondary); margin: 4px 0 0; }
 
   /* Botões (StadiumBorder = 999px) */
   .ws-btn {
@@ -206,18 +207,18 @@
     padding: 0 12px 0 16px; height: 44px; display: flex; align-items: center; gap: 8px;
   }
   .ws-searchbar .mir { font-size: 21px; color: var(--ws-text-secondary); }
-  .ws-searchbar-placeholder { font-size: 14px; color: var(--ws-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .ws-searchbar-placeholder { font-size: 15px; color: var(--ws-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 
   /* WsSortPills */
   .ws-sort-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ws-sort-prefix { font-size: 12px; font-weight: 600; color: var(--ws-text-secondary); }
+  .ws-sort-prefix { font-size: 13.5px; font-weight: 600; color: var(--ws-text-secondary); }
   .ws-sort-pill {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 5px 11px; border-radius: var(--ws-radius-pill);
     background: var(--ws-surface); border: 1px solid var(--ws-border);
-    font-size: 12px; font-weight: 500; color: var(--ws-text-primary); white-space: nowrap;
+    font-size: 13.5px; font-weight: 500; color: var(--ws-text-primary); white-space: nowrap;
   }
-  .ws-sort-pill.selected { background: var(--ws-primary-tint); border: 1.4px solid var(--ws-primary); color: var(--ws-primary-dark); font-weight: 700; }
+  .ws-sort-pill.selected { background: var(--ws-primary-tint); border: 1px solid var(--ws-primary-border); color: var(--ws-primary-dark); font-weight: 700; }
   .ws-sort-pill .mi { font-size: 13px; }
 
   /* WsCard */
@@ -226,18 +227,18 @@
   .ws-section-label { font-size: 11px; letter-spacing: 0.6px; font-weight: 600; color: var(--ws-text-muted); text-transform: uppercase; }
 
   /* Badges */
-  .ws-device-code { background: var(--ws-primary-tint); border: 1px solid var(--ws-primary-border); border-radius: var(--ws-radius-xs); padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--ws-primary-dark); white-space: nowrap; }
-  .ws-warranty-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--ws-radius-pill); background: var(--ws-warranty-bg); border: 1px solid var(--ws-warranty-border); color: var(--ws-warranty-text); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .ws-device-code { background: var(--ws-primary-tint); border: 1px solid var(--ws-primary-border); border-radius: var(--ws-radius-xs); padding: 2px 8px; font-size: 12.5px; font-weight: 700; color: var(--ws-primary-dark); white-space: nowrap; }
+  .ws-warranty-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--ws-radius-pill); background: var(--ws-warranty-bg); border: 1px solid var(--ws-warranty-border); color: var(--ws-warranty-text); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
   .ws-warranty-badge.warning { background: var(--ws-warning-tint); border-color: var(--ws-warning-border); color: var(--ws-warning-text); }
-  .ws-warranty-badge.expired { background: var(--ws-danger-tint); border-color: var(--ws-danger-border); color: var(--ws-danger); }
+  .ws-warranty-badge.expired { background: var(--ws-danger-tint); border-color: var(--ws-danger-border); color: var(--ws-danger-text); }
   .ws-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--ws-radius-pill); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 
   /* StatTile & Timeline (OrderPaymentsCard) */
   .ws-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .ws-stat-tile { padding: 10px 8px; border-radius: var(--ws-radius-sm); background: var(--ws-surface-subtle); border: 1px solid var(--ws-border); min-width: 0; }
-  .ws-stat-tile.pending { background: var(--ws-warning-tint); border-color: var(--ws-warning-border); }
-  .ws-stat-label { font-size: 11.5px; color: var(--ws-text-secondary); }
-  .ws-stat-value { font-size: 14px; font-weight: 700; margin-top: 2px; color: var(--ws-text-primary); white-space: nowrap; }
+  .ws-stat-tile.pending { background: #FEF3C7; border-color: #FCD34D; }
+  .ws-stat-label { font-size: 13.5px; font-weight: 600; color: var(--ws-text-secondary); }
+  .ws-stat-value { font-size: 15px; font-weight: 700; margin-top: 2px; color: var(--ws-text-primary); white-space: nowrap; }
 
   .ws-timeline { display: flex; flex-direction: column; }
   .ws-tl-item { display: flex; gap: 12px; }
@@ -251,25 +252,25 @@
   .ws-dialog { background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-md); box-shadow: 0 12px 28px rgba(17,24,39,0.16); overflow: hidden; width: 100%; max-width: 520px; }
   .ws-dialog-header { padding: 20px 14px 12px 20px; display: flex; align-items: flex-start; gap: 12px; }
   .ws-dialog-icon { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .ws-dialog-title { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 0; }
-  .ws-dialog-sub { font-size: 13px; color: var(--ws-text-secondary); margin: 3px 0 0; }
+  .ws-dialog-title { font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px; margin: 0; }
+  .ws-dialog-sub { font-size: 14px; color: var(--ws-text-secondary); margin: 3px 0 0; }
   .ws-dialog-body { padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 12px; }
-  .ws-dialog-callout { background: var(--ws-surface-subtle); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-md); padding: 12px 14px; font-size: 13px; line-height: 1.4; }
+  .ws-dialog-callout { background: var(--ws-surface-subtle); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-md); padding: 12px 14px; font-size: 14px; line-height: 1.4; }
   .ws-dialog-callout.warning { background: var(--ws-warning-tint); border-color: var(--ws-warning-border); color: var(--ws-warning-text); display: flex; gap: 10px; align-items: flex-start; }
   .ws-dialog-callout.danger { background: var(--ws-danger-tint); border-color: var(--ws-danger-border); color: var(--ws-danger-text); display: flex; gap: 10px; align-items: flex-start; }
   .ws-dialog-footer { padding: 12px 20px 20px; display: flex; justify-content: flex-end; gap: 8px; }
   .ws-app.mobile .ws-dialog-footer { flex-direction: column-reverse; }
 
   /* Inputs (WsFieldLabel + WsFieldDecoration) */
-  .ws-field-label { font-size: 13px; font-weight: 500; color: var(--ws-text-primary); margin-bottom: 6px; display: block; }
-  .ws-input { width: 100%; background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-sm); padding: 10px 12px; font-family: var(--ws-font); font-size: 14px; color: var(--ws-text-primary); }
-  .ws-input.error { border-color: var(--ws-danger); }
-  .ws-field-error { font-size: 12px; color: var(--ws-danger); margin-top: 4px; }
+  .ws-field-label { font-size: 13.5px; font-weight: 600; color: var(--ws-text-primary); margin-bottom: 6px; display: block; }
+  .ws-input { width: 100%; background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-sm); padding: 10px 12px; font-family: var(--ws-font); font-size: 15px; color: var(--ws-text-primary); }
+  .ws-input.error { border-color: var(--ws-error); }
+  .ws-field-error { font-size: 13.5px; color: var(--ws-error); margin-top: 4px; }
 
   /* ShimmerContainer (loading real do app) */
   .ws-shimmer {
-    background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
-    background-size: 200% 100%; border-radius: var(--ws-radius-xs);
+    background: linear-gradient(90deg, #E0E0E0 25%, #F5F5F5 50%, #E0E0E0 75%);
+    background-size: 200% 100%; border-radius: var(--ws-radius-sm);
     display: block;
   }
 

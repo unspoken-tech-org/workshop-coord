@@ -55,18 +55,18 @@ For **modified UI** (and recommended for sibling screens), viewing the real rend
    - **Never use emojis** as UI icons.
    - **Use classic `Material Icons` (not `Material Symbols`)** — in `Material Icons`, glyphs like `pix` render the official symbol matching Flutter (in `Material Symbols`, `pix` renders literal text `"PIX"`).
 2. **Wrap the mockup in the real shell (`WsScaffold`) and light theme (`WsTheme.light`):**
-   - Keep `html, body { background: transparent; }` and place the app inside `.ws-app` (`background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 12px`).
+   - Keep `html, body { background: transparent; }` and place the app inside `.ws-app` (`background: #F6F8FA; border: 1px solid #E2E8F0; border-radius: 12px`).
    - **Real `WsScaffold` breakpoint:** `width < 800px` → Mobile (white `AppBar` + bottom `NavigationBar`); `width >= 800px` → Desktop (white left sidebar).
-   - **Wide Desktop screens (`728px` in `html_render`):** for simple lists, use a compact (`196px`) or collapsed (`68px`) sidebar + `_DesktopBackStrip`; for **wide multi-column layouts** (e.g., 2-column Service Order detail, dense grids), wrap `.ws-app` in `.ws-desktop-scale` (real `1120px` canvas proportionally scaled to `728px`) so Desktop does not squash into tablet proportions. Keep Mobile (`375–390px`) at 1:1 scale.
+   - **Wide Desktop screens (`728px` in `html_render`):** for simple lists, use a compact (`196px`) or collapsed (`68px`) sidebar + `_DesktopBackStrip`; for **wide multi-column layouts** (e.g., 2-column Service Order detail, dense grids), wrap `.ws-app` in `.ws-desktop-scale-wrap` (real `1120px` canvas proportionally scaled to `728px`) so Desktop does not squash into tablet proportions. Keep Mobile (`375–390px`) at 1:1 scale.
 3. **Real `WsTheme` geometry:**
    - **All buttons** (`FilledButton`, `OutlinedButton`, `TextButton`): pill (`border-radius: 999px`), `font-weight: 700`, `white-space: nowrap`.
-   - **`WsCard`:** white `#FFFFFF`, **no shadow (`elevation: 0`)**, `1px solid #E5E7EB`, `border-radius: 12px`, `padding: 16px`.
+   - **`WsCard`:** white `#FFFFFF`, **no shadow (`elevation: 0`)**, `1px solid #E2E8F0`, `border-radius: 12px`, `padding: 16px`.
    - **`WsSearchBarWidget`:** `999px` capsule with subtle shadow (`0 2px 8px rgba(0,0,0,0.04)`) and `search` (`mir`) icon.
-   - **`WsDialog`:** white, `radius 12px`, **no dividers**, header with `CircleAvatar(40px)` in semantic tint, `WsDialogCallout` (`#F8FAFC`, `#E5E7EB` border, `radius 12px`), and footer with right-aligned pill `OutlinedButton` + `FilledButton`.
+   - **`WsDialog`:** white, `radius 12px`, **no dividers**, header with `CircleAvatar(40px)` in semantic tint, `WsDialogCallout` (`#F6F8FA`, `#E2E8F0` border, `radius 12px`), and footer with right-aligned pill `OutlinedButton` + `FilledButton`.
    - **Currency amounts and buttons:** use `white-space: nowrap` (mirroring Flutter's `FittedBox`).
 4. **Minimal useful interactivity:**
    - Subtle switcher bar outside `.ws-app` to toggle **Desktop / Mobile** and the **states** defined in the PRD (populated, empty, loading/shimmer, error/validation).
-   - **For evolving an existing screen (mandatory):** include a **`Current (main/feature)` ↔ `Proposed`** toggle (optional `.ws-diff-badge` class to highlight the delta) so the user can approve the exact diff without redesigning surrounding sections.
+   - **For evolving an existing screen (mandatory):** include a **`Current (main/feature)` ↔ `Proposed`** toggle (optional `.ws-diff-highlight` class to highlight the delta) so the user can approve the exact diff without redesigning surrounding sections.
 5. **Reuse vs. new component:** call out in the PRD if any block does not exist in active components (`human-gate` decision before coding).
 
 ---
