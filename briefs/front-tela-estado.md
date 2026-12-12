@@ -8,14 +8,14 @@ Copy, fill in `<...>`, and delete what does not apply.
 **Scope:** allowed to edit `<files>`; do not edit `<files>`
 **Before starting:** `git fetch && git merge origin/<base>`; resolve conflicts before editing.
 **Decisions already made:** <architecture/approach>
-**Layout & Visual Reference:** <approved hierarchy/containers; real screen/widget or sibling screen of the same archetype on `main`; components from `lib/widgets/design_system/` to reuse (`WsPageHeader`, `WsCard`, `WsDialog`, etc.) following `lib/core/design/ws_theme.dart`; Desktop vs Mobile; empty/loading/error states — or "no visual change". Do not invent new visual patterns outside the brief; meaningful visual gap → stop and flag `human-gate`>
+**Layout & Visual Reference:** <approved hierarchy/containers or Phase 1 approved mockup; real screen/widget or sibling screen of the same archetype on `main`; components from `lib/widgets/design_system/` to reuse (`WsPageHeader`, `WsCard`, `WsDialog`, etc.) following `lib/core/design/ws_theme.dart`; Desktop vs Mobile; empty/loading/error states — or "no visual change". Do not invent new visual patterns outside the brief; meaningful visual gap → stop and flag `human-gate`. Do not capture ad-hoc screenshots here: visual capture runs once per wave in the Orchestrator's Wave visual check.>
 
 **Questions to answer in the report:**
 - If `<operation>` is triggered again while the previous one is still in flight, does the loader settle? Which result wins?
 - With `<screen>` in edit mode / form filled, what does `<reload/navigation>` do to the user's data?
 - If `<call>` fails, what remains visible on screen?
 - Does any `Key` or comparison rely on object identity?
-- Which `Semantics` identifiers, routes, or labels changed? Run `bash e2e-maestro/scripts/e2e-impactado.sh <base>..HEAD ../flutter-workshop-front` (or `nenhum`); use `grep` in `flows/` only for routes, labels, and endpoints.
+- Which `Semantics` identifiers, routes, or labels changed? Run `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (or `nenhum`); no manual `grep` in `flows/`.
 - Was any layout/UX decision missing from the brief? If so, did you flag `human-gate` instead of inventing?
 
 **Acceptance test scenarios:**
@@ -23,6 +23,8 @@ Copy, fill in `<...>`, and delete what does not apply.
 - <race>: <action during loading> → loader settles
 - <preservation>: <edit + reload> → user data preserved
 - <error>: <failed call> → previous valid state preserved
+- *(Mobile UI)* <responsive>: width `360px` + high `textScaleFactor` → no overflow
+- *(Mobile bottom sheet)* <edge-to-edge>: `MediaQuery.viewPadding.bottom > 0` → bottom actions clear the Android navigation bar
 
 **Validation:** `flutter pub get && dart format lib test && flutter analyze && flutter test`
 

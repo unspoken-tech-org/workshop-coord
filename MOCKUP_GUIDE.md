@@ -67,6 +67,7 @@ For **modified UI** (and recommended for sibling screens), viewing the real rend
 4. **Minimal useful interactivity:**
    - Subtle switcher bar outside `.ws-app` to toggle **Desktop / Mobile** and the **states** defined in the PRD (populated, empty, loading/shimmer, error/validation).
    - **For evolving an existing screen (mandatory):** include a **`Current (main/feature)` ↔ `Proposed`** toggle (optional `.ws-diff-highlight` class to highlight the delta) so the user can approve the exact diff without redesigning surrounding sections.
+   - **Platform scope on feedback:** when the user requests a visual adjustment without specifying Desktop vs. Mobile (e.g., "put it in an accordion"), confirm the target platform(s) in one sentence before updating the mockup.
 5. **Reuse vs. new component:** call out in the PRD if any block does not exist in active components (`human-gate` decision before coding).
 
 ---
