@@ -14,7 +14,11 @@ Automated token drift check: `bash workshop-coord/scripts/check-mockup-tokens.sh
 ### Step A — Capture the Real App PNG ("Before" or Sibling Screen)
 For **modified UI** (and recommended for sibling screens), viewing the real rendered screen prevents proportion, density, and hierarchy mistakes:
 
-1. **Primary path (offline, ~1s, zero Git dirt):** write a temporary test in the conversation's `scratch/` directory importing `test/support/baseline_capture.dart` (`loadRealFlutterFonts`, `withTestRoboto`, `configureBaselineViewport`, `captureBaselinePng`) + the `fakes/` and `fixtures/` in `test/support/`, and run:
+1. **Primary path (offline, ~2s, zero Git dirt):** first check if the screen is already registered in `flutter-workshop-front/test/visual/capture_runner_test.dart` (`./scripts/capture-screen.sh --list`) and run:
+   ```bash
+   cd flutter-workshop-front && ./scripts/capture-screen.sh <scenario> --viewports desktop,mobile,360 --out "<scratch-dir>"
+   ```
+   If the screen is not registered yet, either add it to `test/visual/capture_runner_test.dart` (when reusable) or write a temporary test in `<scratch-dir>` importing `test/support/baseline_capture.dart` (`loadRealFlutterFonts`, `withTestRoboto`, `configureBaselineViewport`, `captureBaselinePng`) + the `fakes/` and `fixtures/` in `test/support/`, and run:
    ```bash
    FLUTTER_ROOT=$(dirname "$(dirname "$(readlink -f "$(which flutter)")")")
    cd flutter-workshop-front && flutter test --no-pub \
@@ -22,7 +26,7 @@ For **modified UI** (and recommended for sibling screens), viewing the real rend
      --dart-define=BASELINE_OUT="<scratch-dir>" \
      "<scratch-dir>/capture_baseline_test.dart"
    ```
-   - Capture in **Desktop (`Size(1280, 900)`)** and **Mobile (`Size(390, 844)`)** using `theme: withTestRoboto(WsTheme.light())`.
+   - Capture in **Desktop (`Size(1280, 900)`)** and **Mobile (`Size(390, 844)`)** (plus `360` when testing compact mobile) using `theme: withTestRoboto(WsTheme.light())`.
    - **Open the PNGs with `read_file`** before writing HTML and use them as direct visual reference.
 2. **Fallback:** if a screenshot of the real screen already exists (or the app is running), use it; if the screen is too coupled to build a quick harness, proceed directly to Step B.
 
