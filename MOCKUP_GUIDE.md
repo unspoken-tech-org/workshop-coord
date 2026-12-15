@@ -44,7 +44,7 @@ For **modified UI** (and recommended for sibling screens), viewing the real rend
    - `lib/widgets/hoverable_card.dart` (interactive cards)
    - `lib/widgets/service_order/` (`order_status_stripe_card.dart`, `payment_visuals.dart`, `contact_visuals.dart`, `status_selector.dart`)
    - `lib/widgets/form_fields/` (`ws_dropdown_form_field.dart`, `searchable_dropdown_form_field.dart`, `custom_text_field.dart`, `switch_form_field.dart`)
-   - **Ignore legacy (do not copy):** `rounded_filter_bar.dart`, `ws_table/`, `custom_dropdown_button_form_field.dart`, `lib/widgets/shared/`.
+   - **Ignore legacy (do not copy):** `ws_table/`, `custom_dropdown_button_form_field.dart`, `lib/widgets/shared/`.
 
 ---
 
