@@ -30,6 +30,7 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 1. **Sub-PRs (`feature/<module-slug>`):** automated CI only (`ci.yml`). No QA deploys per sub-PR.
 2. **Final validation (once per Module):**
    - **Sync with `main`:** before the E2E Task and QA smoke, sync `feature/<module-slug>` with `origin/main` (`git merge origin/main`) across the Module's repos to resolve conflicts or Flyway collisions before final validation.
+   - **Frontend dead-code check (when Frontend is in the Module):** run `bash flutter-workshop-front/scripts/check-dead-code.sh` on `feature/<module-slug>` before opening the final PR to `main` (clean unused files, test-only dead widgets, and dead members in a sub-PR if any are reported).
    - **Prerequisite:** Module E2E task completed (full E2E matrix green against `feature/<module-slug>`).
    - **QA deploy smoke:** `workflow_dispatch` on `deploy-api-qa.yml` pointing to `feature/<module-slug>` (no `-rc` tag). Verify: green run, Flyway validate OK, API healthy. QA uses a synthetic dataset (never restores PRD), so it validates the deployable artifact (image, secrets, gateway, migrations), not product UX.
    - **Human Gate:** manual validation of PRD acceptance criteria in the **local** environment (PRD-like, same stack used by E2E), running the Frontend from `feature/<module-slug>`.
