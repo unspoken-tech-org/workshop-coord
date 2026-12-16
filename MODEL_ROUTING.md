@@ -4,17 +4,17 @@ Mapping used by the **Orchestrator Agent** when delegating Work Items based on t
 
 | Difficulty (`Estimate`) | Harness / Provider | Model | Effort / Thinking | Plane Label | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`Easy`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: high` | `pi:deepseek-v4.1` | Mechanical tasks, simple CRUD, targeted tweaks |
-| **`Medium`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: max` | `pi:deepseek-v4.1` | Standard features, UI with layout pinned in brief, integrations, tests |
-| **`Hard` (bounded scope)** | `pi` | `deepseek v4.1 flash 1017` | `thinking: max` | `pi:deepseek-v4.1` | Concurrency, async state, and complex rules when the brief pins all decisions and acceptance scenarios (always followed by `Hard` wave review) |
+| **`Easy`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: low` | `pi:deepseek-v4.1` | Mechanical tasks, simple CRUD, targeted tweaks |
+| **`Medium`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: low` | `pi:deepseek-v4.1` | Standard features, UI with layout pinned in brief, integrations, tests |
+| **`Hard` (bounded scope)** | `pi` | `deepseek v4.1 flash 1017` | `thinking: high` | `pi:deepseek-v4.1` | Concurrency, async state, and complex rules when the brief pins all decisions and acceptance scenarios (always followed by `Hard` wave review) |
 | **`Hard` (architectural / review / escalation)** | `claude-code` | `opus 5.5` | `effort: medium` | `claude-code:opus-5.5` | **Mandatory wave review**, open architectural decisions, cross-cutting refactors, destructive migrations, or escalation after 2 review rounds |
-| **Plane access** | `claude-code` or `pi` | `haiku 5.5` or `deepseek v4.1 flash 1017` | `thinking: high` (`pi`) | — | Every Plane read and write (Pages, Modules, Work Items, comments, labels, relations) |
+| **Plane access** | `claude-code` or `pi` | `haiku 5.5` or `deepseek v4.1 flash 1017` | `thinking: low` (`pi`) | — | Every Plane read and write (Pages, Modules, Work Items, comments, labels, relations) |
 | **Orchestration** | `antigravity` | `gemini-4-neon` | — | `antigravity:gemini-4-neon` | Coordination, documentation, and deciding Plane updates only — **executes Work Items/Spikes only when explicitly requested by the user**; otherwise delegates everything by `Estimate` |
 
 ## Usage Rules
 
 - Consult this table before delegating subagents and assemble the brief per [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md).
-- **Classify as `Hard`** (or split into smaller bounded items) changes involving concurrency/async state, widget lifecycles, navigation, or global state. When the brief pins all decisions and acceptance scenarios, delegate to `pi` (`deepseek v4.1 flash 1017`, `thinking: max`); when open architectural choices, cross-cutting impact, or destructive migrations exist, delegate directly to `claude-code` (`opus 5.5`, `effort: medium`).
+- **Classify as `Hard`** (or split into smaller bounded items) changes involving concurrency/async state, widget lifecycles, navigation, or global state. When the brief pins all decisions and acceptance scenarios, delegate to `pi` (`deepseek v4.1 flash 1017`, `thinking: high`); when open architectural choices, cross-cutting impact, or destructive migrations exist, delegate directly to `claude-code` (`opus 5.5`, `effort: medium`).
 - `pi` models execute decisions already made in the brief; never delegate open architecture or layout/UX choices to them.
 - **Mandatory wave review (`claude-code` / `opus 5.5`):** all sub-PRs in a wave (`Easy`, `Medium`, and `Hard`) are reviewed in batch by `claude-code` / `opus 5.5` (`effort: medium`) in a temporary integrated worktree based on `feature/<module-slug>` before merging into `feature/<module-slug>` and before `Human Gate / Review` (see [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md)).
 - **Mandatory delegation:** the Orchestrator Agent **does not execute** Work Items (including Spikes) unless the user explicitly asks; it delegates all technical execution/research by `Estimate` and owns coordination, documentation, and the content of Plane updates.
