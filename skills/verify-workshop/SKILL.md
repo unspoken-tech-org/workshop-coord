@@ -1,6 +1,6 @@
 ---
 name: verify-workshop
-description: "Verify real end-to-end behavior of the Workshop app (Flutter Web + Spring Boot API + isolated tmpfs PostgreSQL) using the e2e-maestro harness. Use during Phase 4 integration/QA, exploratory checks, backend-only API verification, or before human-gate sign-off."
+description: "Verify real end-to-end behavior of the Workshop app (Patrol Linux/Web + Spring Boot API + isolated tmpfs PostgreSQL) using the e2e-maestro stack. Use during Phase 4 integration/QA, exploratory checks, backend-only API verification, or before human-gate sign-off."
 ---
 
 # Verify Workshop (E2E & Real-App Proof)
@@ -9,25 +9,23 @@ Run every command from the workspace root (`workshop-fe-be`). Never point verifi
 
 ## 1. Surface & Isolation
 
-- **Full-stack surface (default):** Flutter Web (`https://w1-web.<session>.localhost` via `portless` HTTPS when in `PATH`, or `http://localhost:3000` with `E2E_USE_PORTLESS=0`) → Fault Proxy → Spring Boot API (JAR cached by SHA in `~/.cache/e2e-maestro/api-jars/`) → isolated `tmpfs` PostgreSQL (`127.0.0.1:5545/workshop_db`).
-- **Web mode (`E2E_WEB_MODE`):** defaults to `profile` (single SHA-cached `flutter build web --profile` served per worker via `scripts/web-server.py` with `window.__E2E_CONFIG__`); opt out to legacy `flutter run` via `E2E_WEB_MODE=dev`.
-- **Worktrees & parallel sessions:** override target checkouts with caller-exported `API_DIR`, `FRONT_DIR`, and isolate concurrent sessions on the same host with `E2E_SESSION_ID=<slug>` (avoids `portless` route collisions).
+- **Full-stack surface (default):** Patrol Linux desktop (headless KWin, primary gate) or Flutter Web → Fault Proxy (`http://127.0.0.1:$E2E_PROXY_PORT`) → Spring Boot API (JAR cached by SHA in `~/.cache/e2e-maestro/api-jars/`) → isolated `tmpfs` PostgreSQL (`127.0.0.1:5545/workshop_db`) + S3 gateway (`db-up.sh`).
+- **Worktrees & parallel sessions:** override target checkouts with caller-exported `API_DIR` / `E2E_DIR`, and isolate concurrent sessions on the same host with `E2E_SESSION_ID=<slug>` (avoids `portless` route collisions).
 - **Backend-only surface (`--backend-only`):** Spring Boot API + `tmpfs` PostgreSQL (use for Wave 1 API changes before UI exists).
-- **Concurrency rule:** `AuthService.authenticate` increments `token_version` even for `ADMIN` keys. Never run two flows concurrently against the same stack/DB with `E2E_ADMIN_API_KEY`. For parallel runs, use `run-suite.sh --jobs N` (separate DB/ports/`E2E_RUNS_DIR`) or dedicated keys via `e2e-maestro/scripts/keygen.sh`.
+- **Concurrency rule:** `AuthService.authenticate` increments `token_version` even for `ADMIN` keys. Never run two E2E runs concurrently against the same stack/DB with `E2E_ADMIN_API_KEY`; use dedicated keys via `e2e-maestro/scripts/keygen.sh` or separate `E2E_RUNS_DIR`/ports.
 - **Secrets hygiene:** Never print `.env` or `E2E_ADMIN_API_KEY` in logs or reports.
 
 ## 2. Launch
 
 First time only, ensure `e2e-maestro/.env` exists (`cp -n e2e-maestro/.env.example e2e-maestro/.env`).
 
-### Full stack (UI + API + DB)
+### Full E2E stack (DB + S3 + API + Proxy)
 
 ```bash
 bash e2e-maestro/scripts/db-up.sh
 bash e2e-maestro/scripts/api-start.sh                # or: --ref <branch|tag|sha> | /path/to/worktree
 bash e2e-maestro/scripts/db-seed.sh --reset          # waits for Flyway schema, resets & seeds base data
 bash e2e-maestro/scripts/proxy-start.sh
-bash e2e-maestro/scripts/web-start.sh                # or: --no-dev-key (to test /setup & auth flows)
 ```
 
 ### Backend-only (API + DB)
@@ -38,7 +36,7 @@ bash e2e-maestro/scripts/api-start.sh                # or: --ref <branch|tag|sha
 bash e2e-maestro/scripts/db-seed.sh --reset
 ```
 
-**Ready means usable:** `api-start.sh` waits for `/actuator/health`, `db-seed.sh --reset` confirms Flyway migrations + base seed, and `web-start.sh` waits for HTTP 200 on the served bundle (`web-server.py` with `window.__E2E_CONFIG__` in default `E2E_WEB_MODE=profile`, or `"is being served at"` in legacy `E2E_WEB_MODE=dev`). Confirm with **Doctor** before driving.
+**Ready means usable:** `api-start.sh` waits for `/actuator/health`, `db-seed.sh --reset` confirms Flyway migrations + base seed, and `proxy-start.sh` confirms the fault proxy is listening in `pass` mode. Confirm with **Doctor** before driving.
 
 ## 3. Doctor (Run First)
 
@@ -50,38 +48,37 @@ bash e2e-maestro/scripts/doctor.sh --context-only    # effective stack context o
 bash e2e-maestro/scripts/doctor.sh --backend-only    # API + DB only
 ```
 
-`doctor.sh` verifies PostgreSQL, Flyway version, base seed, `E2E_ADMIN_API_KEY` (via read-only SHA-256 lookup in `api_keys` — never increments `token_version`), API `/actuator/health`, proxy mode (`pass`), and Flutter Web readiness. Do not drive a stack if `doctor.sh` exits non-zero.
+`doctor.sh` verifies PostgreSQL, Flyway version, base seed, `E2E_ADMIN_API_KEY` (via read-only SHA-256 lookup in `api_keys` — never increments `token_version`), API `/actuator/health`, and proxy mode (`pass`). Do not drive a stack if `doctor.sh` exits non-zero.
 
 ## 4. Drive
 
-### UI flows (Maestro + Flutter Web)
+### UI flows (Patrol — Linux primary, Web optional)
 
-- Always use stable `Semantics(identifier:)` selectors (`id:`); never use `point:` coordinates. Lookup available IDs deterministically with `bash e2e-maestro/scripts/semantics-index.sh --filter <pattern>`.
-- Impacted groups/flows from a Front/API diff (use `--groups-only` on sub-PRs; full matrix on Module close):
+- Always use stable `Semantics(identifier:)` selectors (`byId`, `tapId`, `type`, `pick`, `seeValue`). Validate all Patrol references against `lib/` with:
   ```bash
-  bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD --api ../workshop_rest_api --groups
-  bash e2e-maestro/scripts/run-suite.sh $(bash e2e-maestro/scripts/e2e-impactado.sh --range origin/main..HEAD --api ../workshop_rest_api --groups-only)
+  bash flutter-workshop-front/scripts/patrol/check-ids.sh
   ```
-- Single flow or quick smoke (5 high-coverage flows):
+- Impacted groups from a diff (sub-PRs):
   ```bash
-  bash e2e-maestro/scripts/run-flow.sh e2e-maestro/flows/<flow>.yaml
-  bash e2e-maestro/scripts/run-suite.sh smoke
+  cd flutter-workshop-front
+  E2E_DIR=../e2e-maestro bash scripts/patrol/run.sh linux \
+    $(bash scripts/patrol/impacted.sh --base origin/main)
   ```
-- Full suite or targeted groups (parallel workers — `--jobs 4` is the validated sweet spot, with `ocom` scheduled last on an ephemeral worker). Prefer `run-matrix.sh` for 1-command bootstrap/teardown in worktrees (starts only missing `w1` processes, tears down only what it started, never touches `e2e-maestro-db`):
+- Single group, single test file, or full Linux suite (16 groups / 72 tests):
   ```bash
-  bash e2e-maestro/scripts/run-matrix.sh --jobs 4 [--api-dir <dir> --front-dir <dir> --session <id>]
-  # Or if Worker 1 is already up:
-  bash e2e-maestro/scripts/run-suite.sh --jobs 4
+  cd flutter-workshop-front
+  E2E_DIR=../e2e-maestro bash scripts/patrol/run.sh linux customers_base
+  E2E_DIR=../e2e-maestro bash scripts/patrol/run.sh linux patrol_test/customers_base/customers_smoke_test.dart
+  E2E_DIR=../e2e-maestro bash scripts/patrol/run.sh linux
   ```
-- Focus-flake diagnostic: if a new flow fails with `no focused element` on `inputText`/`eraseText`, re-test with `MAESTRO_WEB_POINTER_MOVE_MODE=fixed` to confirm whether selective pointer-move (`default: selective`) caused it.
-- If a flow changes fault proxy mode (`502`, `403html`, `403json`, `refresh400`), always restore:
+- If you manually change fault proxy mode (`502`, `403html`, `403json`, `refresh400`), always restore:
   ```bash
   bash e2e-maestro/scripts/proxy-mode.sh pass
   ```
 
 ### Backend-only HTTP & DB checks
 
-Use `api.sh` (provisions its own `e2e-scenario-data` ADMIN key so it never invalidates the Flutter Web session) and `sql.sh`:
+Use `api.sh` (provisions its own `e2e-scenario-data` ADMIN key so it never invalidates the app session) and `sql.sh`:
 
 ```bash
 bash e2e-maestro/scripts/api.sh GET "/v1/customers/lookup?q=AP-0001"
@@ -90,10 +87,9 @@ bash e2e-maestro/scripts/sql.sh "SELECT id, status FROM devices ORDER BY id DESC
 
 ### Failure triage (context economy)
 
-Never dump raw `.runs/proxy-trace.jsonl`, `maestro.log`, `commands.json`, or full `api.log`/`web.log`. Use the lean chain (`triage.sh` also emits deterministic section-4 hints: `MAESTRO_WEB_POINTER_MOVE_MODE=fixed` on focus/input failures and `semantics-index.sh` on missing selectors):
+Never dump raw `.runs/proxy-trace.jsonl` or full `api.log`. Use the lean inspection scripts (and Patrol logs under `flutter-workshop-front/build/patrol/`):
 
 ```bash
-bash e2e-maestro/scripts/triage.sh
 bash e2e-maestro/scripts/trace.sh
 bash e2e-maestro/scripts/api-log.sh
 ```
@@ -108,9 +104,9 @@ mkdir -p "$EVIDENCE_DIR"
 ```
 
 **Proof standards:**
-1. Exercise the real user path (UI or real HTTP endpoint — never internal setters or test-only shortcuts).
+1. Exercise the real user path (UI via Patrol or real HTTP endpoint — never internal setters or test-only shortcuts).
 2. Capture **action + resulting state + side effect**:
-   - **UI/Flow proof:** Maestro output/summary (`triage.sh` or `run-flow.sh` output) and screenshots (for UI/visual verification).
+   - **UI/Flow proof:** Patrol output/summary (`scripts/patrol/run.sh` output / `build/patrol/` logs) and screenshots when applicable.
    - **HTTP proof:** relevant request/response via `trace.sh` (or `api.sh` response JSON).
    - **Persistence/side-effect proof:** read-only DB query output via `sql.sh` confirming inserted/updated rows.
 3. For negative/filter checks, include at least one record outside the filter criteria to prove exclusion.
@@ -120,8 +116,6 @@ mkdir -p "$EVIDENCE_DIR"
 Tear down only the processes started by this stack (PID-based scripts; never `pkill` by process name). Run cleanup even after failed iterations so ports/routes/containers are not stranded:
 
 ```bash
-bash e2e-maestro/scripts/workers-down.sh   # if --jobs was used
-bash e2e-maestro/scripts/web-stop.sh
 bash e2e-maestro/scripts/proxy-stop.sh
 bash e2e-maestro/scripts/api-stop.sh
 # Only run db-down.sh if no other session/worktree on this host is using e2e-maestro-db:
