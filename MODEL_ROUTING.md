@@ -25,3 +25,19 @@ Mapping used by the **Orchestrator Agent** when delegating Work Items based on t
 - If a listed model is unavailable or out of quota, notify the user before switching.
 - For standalone **code / security reviews** (outside a wave), also use `Hard` (`claude-code` / `opus 5.5`, `effort: medium`).
 - **Plane tracking:** apply the `<harness>:<model>` label of the primary executing agent on the Work Item and post a standardized execution comment (see [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)). If the harness/model used does not yet have a label in Plane (including when the user picks a model outside this table), **create the label immediately without asking** (the ask-before-creating rule applies to Work Items, not labels) and apply it. Naming format: lowercase `<harness>:<model>` without internal date/build suffixes (e.g., `claude-code:haiku-5.5`, `pi:deepseek-v4.1`). Never leave a Work Item without a model label.
+
+## Manual Delegation Aliases
+
+When the user explicitly requests a shorthand alias (e.g., `"delegue o claude médio"`, `"manda um pi baixo"`, `"usa antigravity alto"`), override the `Estimate` table above with the matching row while keeping all other delegation, worktree, and Plane tracking rules intact.
+
+| Alias | Harness / Provider | Model | Effort / Thinking | Plane Label |
+| :--- | :--- | :--- | :--- | :--- |
+| **`pi baixo`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: low` | `pi:deepseek-v4.1` |
+| **`pi médio`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: high` | `pi:deepseek-v4.1` |
+| **`pi alto`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: max` | `pi:deepseek-v4.1` |
+| **`claude baixo`** | `claude-code` | `haiku 5.5` | default | `claude-code:haiku-5.5` |
+| **`claude médio`** | `claude-code` | `opus 5.5` | `effort: low` | `claude-code:opus-5.5` |
+| **`claude alto`** | `claude-code` | `opus 5.5` | `effort: medium` | `claude-code:opus-5.5` |
+| **`antigravity baixo`** | `antigravity` | `gemini-4-hydrogen` | `effort: low` | `antigravity:gemini-4-hydrogen` |
+| **`antigravity médio`** | `antigravity` | `gemini-4-neon` | `effort: low` | `antigravity:gemini-4-neon` |
+| **`antigravity alto`** | `antigravity` | `gemini-4-neon` | `effort: medium` | `antigravity:gemini-4-neon` |
