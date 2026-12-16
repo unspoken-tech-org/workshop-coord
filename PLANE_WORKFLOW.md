@@ -12,6 +12,7 @@ Plane project: **`WorkshopEletroluk` (`WORKS`)** — static `project_id`: `55acb
 | **Dependencies / Parallelism** | Plane → **Relations** (`Blocked by` / `Blocking`) |
 | **Future ideas** | Plane → **Intake** |
 | **Investigations / Spikes** | Plane → **Work Item** with label `spike` |
+| **Bugs** | Plane → **Work Item** with label `bug` (Standalone for prod/`main`, inside the Module for in-progress bugs, or **Intake** before triage) |
 | **Codebase rules** | Git (`<repo>/AGENTS.md`, `CONVENTIONS.md`, ADRs) |
 
 ## 2. States, Labels, and Difficulty
@@ -19,8 +20,9 @@ Plane project: **`WorkshopEletroluk` (`WORKS`)** — static `project_id`: `55acb
 - **States:** `Backlog` → `Todo` → `In Progress` → `Human Gate / Review` → `Done` (or `Cancelled`).
 - **Labels:**
   - Repository: `backend`, `frontend`, `e2e`, `infra`
-  - Control: `human-gate`, `spike`
+  - Control: `human-gate`, `spike`, `bug`
   - Agent (`<harness>:<model>`): `pi:deepseek-v4.1`, `claude-code:opus-5.5`, `antigravity:gemini-4-neon` (identifies the primary agent that executed the Work Item)
+- **Priority (Bug severity):** `Urgent` (production broken / hotfix candidate), `High` (core flow broken, no workaround), `Medium` (workaround exists), `Low` (cosmetic / minor edge case).
 - **Estimate (Difficulty tiers):** `Easy`, `Medium`, `Hard` — provider/model mapping lives in [MODEL_ROUTING.md](./MODEL_ROUTING.md).
 
 ## 3. Four-Phase Lifecycle
@@ -57,3 +59,13 @@ Upon completing execution or review of a Work Item, the Orchestrator posts:
 - **Judgment failures (review):** <failure → root cause> *(or `none`)*
 - **Improvement suggestions (review):** <file: proposed text> *(or `none`)*
 ```
+
+## 5. Bug Workflow & Minimum Template
+
+- **Production / `main` bugs:** create as a **Standalone Work Item** (or triage from **Intake**) with label `bug`, repo label, and `Priority`. Branch `fix/WORKS-<id>-<slug>` → direct PR into `main` (or `release/X.Y` hotfix if `main` is dirty; see [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) §1). If 3+ related or cross-repo bugs need coordinated stabilization, group them in a **Module** (a scope list suffices; no full PRD required).
+- **In-Module bugs (wave / review / QA):** create as a **Work Item inside the Module** with label `bug`. Branch `fix/WORKS-<id>-<slug>` → sub-PR into `feature/<module-slug>`. Do not touch the PRD Page unless the fix alters a contract or business rule.
+- **Minimum bug description:**
+  - **Origin / Environment:** production (`vX.Y.Z`) or Module (`feature/<slug>`)
+  - **Actual vs. Expected:** observed behavior vs. expected behavior
+  - **Reproduction:** steps, screen/endpoint, payload, or error log
+  - **Done when:** verifiable criteria + regression test (unit/widget/API, or E2E when applicable)
