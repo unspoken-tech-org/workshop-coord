@@ -13,7 +13,7 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 
 ### Permissions and PR Conventions
 - **PR title:** use `<type>(WORKS-<id>): <short description>` (e.g., `feat(WORKS-12): add status filter`) to auto-link GitHub ↔ Plane. When a sub-PR merges into `feature/**`, `plane-close-on-merge.yml` moves any `WORKS-<id>` found in the title/branch to `Done` and comments the PR link (requires `PLANE_API_KEY` secret).
-- **E2E impact (`## E2E impactado`, required in front/API PRs):** section in the PR body listing impacted `e2e-maestro` flows (changed/removed `Semantics` identifiers, routes, labels, or endpoints found via `bash e2e-maestro/scripts/e2e-impactado.sh`), or `nenhum`. If a breakage is accidental (e.g., `Semantics(identifier:)` renamed/removed without a PRD decision), restore it in the same PR; if a `Semantics(identifier:)` is missing in the frontend, add it in code rather than using coordinates/labels in E2E. Do not edit `e2e-maestro` in the same PR — at the start of the Module's E2E Task, `e2e-impactado.sh` runs once against the accumulated diff (`origin/main..origin/feature/<module-slug>`) (see [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)).
+- **E2E impact (`## E2E impactado`, required in front/API PRs):** section in the PR body listing impacted Patrol E2E groups (changed/removed `Semantics` identifiers, routes, labels, or endpoints found via `bash flutter-workshop-front/scripts/patrol/impacted.sh --base origin/<base>`), or `nenhum`. If a breakage is accidental (e.g., `Semantics(identifier:)` renamed/removed without a PRD decision), restore it in the same PR; if a `Semantics(identifier:)` is missing in the frontend, add it in code rather than using coordinates/labels in E2E. At the start of the Module's E2E Task, `scripts/patrol/impacted.sh` runs once against the accumulated diff (`origin/main..origin/feature/<module-slug>`) (see [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md)).
 - **Allowed for agents:** open PRs, run CI, and **merge sub-PRs not targeting `main` or `release/*`** (with green CI), only after the Work Item closure comment/metadata is recorded in Plane. Sub-PRs for `human-gate` items are merged by the user.
 - **Forbidden without explicit request:** direct push to `main` or `release/*`, squash/rebase on a shared branch, merging PRs into `main` or `release/*`, creating/moving/deleting `v*` tags, triggering **PRD** deploys or `terraform plan`/`apply`, or relaxing GitHub Environments / ref guards.
 
@@ -53,18 +53,17 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 
 ## 5. Supporting Repositories (`e2e-maestro` and `workshop-infra`)
 
-### `e2e-maestro` (E2E Suite)
+### `e2e-maestro` (Shared E2E Stack)
 
 | Scenario | Branch | PR / Merge | Who merges |
 | :--- | :--- | :--- | :--- |
-| **Module Work Item** (including the Module E2E task) | `<type>/WORKS-<id>-<slug>` (from `feature/<module-slug>`) | Sub-PR into `feature/<module-slug>` (green checks) | **Agent** |
-| **Broken flow blocking other work** (exception in [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) §3) | `<type>/WORKS-<id>-<slug>` | Sub-PR into `feature/<module-slug>` | **Agent** |
+| **Module Work Item** (stack/scenario updates) | `<type>/WORKS-<id>-<slug>` (from `feature/<module-slug>`) | Sub-PR into `feature/<module-slug>` (green checks) | **Agent** |
 | Fix that must land on `main` without a Module | `fix/<slug>` (from `main`) | PR into `main` | **Human** |
 
 - **Title:** `test(WORKS-<id>): <description>` (or `fix`/`chore`).
 - **Never create tags:** this repo publishes no release artifact.
-- **Impacted flows/groups:** `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (or `--groups-only` in sub-PRs); no manual `grep`.
-- Suite commands and parallelism: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) and `e2e-maestro/docs/quickstart.md`.
+- **Impacted Patrol groups:** `bash flutter-workshop-front/scripts/patrol/impacted.sh --base origin/<base>` (no manual `grep`).
+- Stack commands and scenarios: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) and `e2e-maestro/docs/quickstart.md`.
 
 ### `workshop-infra` (IaC / Tailscale)
 

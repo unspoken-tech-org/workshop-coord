@@ -15,7 +15,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 - With `<screen>` in edit mode / form filled, what does `<reload/navigation>` do to the user's data?
 - If `<call>` fails, what remains visible on screen?
 - Does any `Key` or comparison rely on object identity?
-- Which `Semantics` identifiers, routes, or labels changed? Run `bash e2e-maestro/scripts/e2e-impactado.sh --range <base>..HEAD --api ../workshop_rest_api --groups` (or `nenhum`); no manual `grep` in `flows/`.
+- Which `Semantics` identifiers, routes, or labels changed? Run `bash flutter-workshop-front/scripts/patrol/impacted.sh --base origin/<base>` (or `nenhum`); no manual `grep` in `patrol_test/`.
 - Was any layout/UX decision missing from the brief? If so, did you flag `human-gate` instead of inventing?
 
 **Acceptance test scenarios:**
