@@ -5,7 +5,7 @@ Multi-repo engineering governance, release policy, and AI-assisted delivery work
 > **Part of the Eletroluk Workshop platform:**
 > - **Backend API (Java 25 / Spring Boot 3.5 / PostgreSQL 16):** [`workshop_rest_api`](https://github.com/unspoken-tech-org/workshop_rest_api)
 > - **Frontend App (Flutter Desktop / Web / Mobile):** [`flutter-workshop-front`](https://github.com/unspoken-tech-org/flutter-workshop-front)
-> - **E2E Automation Harness (Maestro + isolated tmpfs stack):** [`e2e-maestro`](https://github.com/unspoken-tech-org/e2e-maestro)
+> - **E2E Automation Harness (Maestro + isolated tmpfs stack):** [`workshop-e2e-stack`](https://github.com/unspoken-tech-org/workshop-e2e-stack)
 > - **Infrastructure (Terraform / Tailscale ACLs):** `workshop-infra` *(private)*
 
 ---
@@ -51,7 +51,7 @@ This repository serves as the **single source of truth** for cross-repo rules, h
 | [`PRD_TEMPLATE.md`](./PRD_TEMPLATE.md) | Standard PRD structure (contracts, visual delta, acceptance criteria) |
 | [`MOCKUP_GUIDE.md`](./MOCKUP_GUIDE.md) | Interactive HTML mockup workflow using real Flutter baseline PNGs |
 | [`briefs/`](./briefs/) | Reusable delegation brief templates (`back`, `front`, `e2e`) |
-| [`skills/verify-workshop/SKILL.md`](./skills/verify-workshop/SKILL.md) | Full-stack verification skill wired to `e2e-maestro` |
+| [`skills/verify-workshop/SKILL.md`](./skills/verify-workshop/SKILL.md) | Full-stack verification skill wired to `workshop-e2e-stack` |
 | [`templates/`](./templates/) | Single-source commit guide, `plane-close-on-merge.yml` CI workflow, and HTML mockup kit |
 | [`scripts/`](./scripts/) | Automated governance checks (`check-agents.sh`, `check-mockup-tokens.sh`, `check-workspace.sh`) |
 

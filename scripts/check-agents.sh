@@ -12,14 +12,14 @@ REPOS=(
   "workshop-coord"
   "workshop_rest_api"
   "flutter-workshop-front"
-  "e2e-maestro"
+  "workshop-e2e-stack"
   "workshop-infra"
 )
 
 CHILD_ROOT_AGENTS=(
   "workshop_rest_api/AGENTS.md"
   "flutter-workshop-front/AGENTS.md"
-  "e2e-maestro/AGENTS.md"
+  "workshop-e2e-stack/AGENTS.md"
   "workshop-infra/AGENTS.md"
 )
 
@@ -28,7 +28,7 @@ AGENTS_FILES=(
   "workshop_rest_api/AGENTS.md"
   "workshop_rest_api/.github/workflows/AGENTS.md"
   "flutter-workshop-front/AGENTS.md"
-  "e2e-maestro/AGENTS.md"
+  "workshop-e2e-stack/AGENTS.md"
   "workshop-infra/AGENTS.md"
 )
 
@@ -130,7 +130,7 @@ if [[ ! -f "$ROOT_DIR/workshop-coord/templates/commits.md" ]]; then
   echo "FAIL: missing workshop-coord/templates/commits.md"
   fail=1
 fi
-for repo in workshop_rest_api flutter-workshop-front e2e-maestro workshop-infra; do
+for repo in workshop_rest_api flutter-workshop-front workshop-e2e-stack workshop-infra; do
   if [[ -f "$ROOT_DIR/$repo/instructions/git/commits.md" ]]; then
     echo "FAIL: duplicate $repo/instructions/git/commits.md (point to workshop-coord/templates/commits.md instead)"
     fail=1
@@ -147,7 +147,7 @@ done < <(
     "$ROOT_DIR/workshop-coord" \
     "$ROOT_DIR/workshop_rest_api/instructions" \
     "$ROOT_DIR/flutter-workshop-front/instructions" \
-    "$ROOT_DIR/e2e-maestro/docs" \
+    "$ROOT_DIR/workshop-e2e-stack/docs" \
     -maxdepth 3 -type f -name "*.md" 2>/dev/null | sort
 )
 for extra in \
@@ -155,7 +155,7 @@ for extra in \
   "$ROOT_DIR/workshop_rest_api/.github/workflows/CONVENTIONS.md" \
   "$ROOT_DIR/workshop_rest_api/.github/workflows/SKELETON.md" \
   "$ROOT_DIR/flutter-workshop-front/CONVENTIONS.md" \
-  "$ROOT_DIR/e2e-maestro/PLANO.md"; do
+  "$ROOT_DIR/workshop-e2e-stack/PLANO.md"; do
   [[ -f "$extra" ]] && DOC_FILES+=("$extra")
 done
 
