@@ -8,7 +8,7 @@ Entry point for orchestrator agents and multi-repo sessions in `workshop-fe-be`.
 | :--- | :--- | :--- |
 | `workshop_rest_api` | Backend (Spring Boot / Java / Flyway) | `backend` |
 | `flutter-workshop-front` | Frontend (Flutter Desktop / Mobile / Web) | `frontend` |
-| `e2e-maestro` | E2E tests (Maestro + Flutter Web) | `e2e` |
+| `workshop-e2e-stack` | E2E tests (Maestro + Flutter Web) | `e2e` |
 | `workshop-infra` | Infrastructure / Terraform | `infra` |
 | `workshop-coord` | Coordination, Plane workflow, Git/Deploy policy | — |
 

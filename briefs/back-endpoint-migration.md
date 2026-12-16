@@ -18,7 +18,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 - How are unauthorized/unprivileged requests blocked and what status/body do they return?
 - Under retry/concurrency or mid-operation failure, do the transaction and database state stay consistent?
 - Was a Flyway migration added/edited? Which file/version, and does it follow the unreleased-Module vs. PRD rule?
-- Did any existing route, response field, or error code change (impacting `e2e-maestro`)? *(If so, list under `## E2E impactado`.)*
+- Did any existing route, response field, or error code change (impacting `workshop-e2e-stack`)? *(If so, list under `## E2E impactado`.)*
 
 **Acceptance test scenarios:**
 - <happy-path>: <valid request> → <expected status, payload, and persisted effect>

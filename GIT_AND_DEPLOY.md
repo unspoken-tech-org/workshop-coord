@@ -1,6 +1,6 @@
 # Git, PR, and Deploy Policy
 
-Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `flutter-workshop-front`; §5 covers specifics for `e2e-maestro` and `workshop-infra`. The `plane-close-on-merge.yml` workflow is present in all four repos and only acts on PRs targeting `feature/**`.
+Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `flutter-workshop-front`; §5 covers specifics for `workshop-e2e-stack` and `workshop-infra`. The `plane-close-on-merge.yml` workflow is present in all four repos and only acts on PRs targeting `feature/**`.
 
 ## 1. Branches and PRs
 
@@ -38,7 +38,7 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 3. **Merge into `main` (Human):**
    - **API merges first** (keeping an additive contract compatible with the Frontend 1 version behind).
    - **Frontend merges second.**
-   - **`e2e-maestro` and `workshop-coord` merge last** (right after Frontend, so new flows and docs/skills never get ahead of an older Frontend on `main`).
+   - **`workshop-e2e-stack` and `workshop-coord` merge last** (right after Frontend, so new flows and docs/skills never get ahead of an older Frontend on `main`).
 4. **Production (Human):**
    - **API:** tag `vX.Y.Z` on `main` → `deploy-api-prod.yml` (requires: tag on `main`/`release/*`, green `ci.yml`, `production` Environment approval, and `allow_migrations=true` if Flyway migrations are present).
    - **Frontend:** tag `vX.Y.Z` on `main` (with API already in PRD) → publishes `/releases/latest`.
@@ -51,9 +51,9 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 - **QA ↔ PRD parity:** QA should mirror PRD (software versions, JVM/resource limits, networking); differences must be minimal and documented.
 - **Expand/Contract:** when a Module requires an intermediate deploy, the *expand* Work Item ships as a standalone PR directly to `main`, deploys to PRD, and only then does the rest of the Module land.
 
-## 5. Supporting Repositories (`e2e-maestro` and `workshop-infra`)
+## 5. Supporting Repositories (`workshop-e2e-stack` and `workshop-infra`)
 
-### `e2e-maestro` (Shared E2E Stack)
+### `workshop-e2e-stack` (Shared E2E Stack)
 
 | Scenario | Branch | PR / Merge | Who merges |
 | :--- | :--- | :--- | :--- |
@@ -63,7 +63,7 @@ Applies to all four repositories. §1–§4 apply to `workshop_rest_api` and `fl
 - **Title:** `test(WORKS-<id>): <description>` (or `fix`/`chore`).
 - **Never create tags:** this repo publishes no release artifact.
 - **Impacted Patrol groups:** `bash flutter-workshop-front/scripts/patrol/impacted.sh --base origin/<base>` (no manual `grep`).
-- Stack commands and scenarios: [e2e-maestro/AGENTS.md](../e2e-maestro/AGENTS.md) and `e2e-maestro/docs/quickstart.md`.
+- Stack commands and scenarios: [workshop-e2e-stack/AGENTS.md](../workshop-e2e-stack/AGENTS.md) and `workshop-e2e-stack/docs/quickstart.md`.
 
 ### `workshop-infra` (IaC / Tailscale)
 

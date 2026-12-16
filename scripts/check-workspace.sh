@@ -13,7 +13,7 @@ REPOS=(
   "workshop-coord"
   "workshop_rest_api"
   "flutter-workshop-front"
-  "e2e-maestro"
+  "workshop-e2e-stack"
   "workshop-infra"
 )
 

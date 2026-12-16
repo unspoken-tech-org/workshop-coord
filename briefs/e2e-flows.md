@@ -3,15 +3,15 @@
 Copy, fill in `<...>`, and delete what does not apply.
 
 **Goal:** <one sentence> — `WORKS-<id>`
-**Repo:** `flutter-workshop-front` (`patrol_test/`, `scripts/patrol/`) — and `e2e-maestro` (`db/scenarios/`) only if new seed data is required · base `<feature/...>` · PR into `<feature/...>` (never `main`, do not merge)
-**Read first:** `flutter-workshop-front/AGENTS.md` and `e2e-maestro/AGENTS.md`
-**Scope:** allowed to edit `<patrol_test/<group>/*>` (and `e2e-maestro/db/scenarios/*` if needed); **do not edit** `workshop_rest_api` or `flutter-workshop-front/lib/` (if a `Semantics(identifier:)` is missing in the Frontend, stop and report to the coordinator instead of using fragile text selectors).
+**Repo:** `flutter-workshop-front` (`patrol_test/`, `scripts/patrol/`) — and `workshop-e2e-stack` (`db/scenarios/`) only if new seed data is required · base `<feature/...>` · PR into `<feature/...>` (never `main`, do not merge)
+**Read first:** `flutter-workshop-front/AGENTS.md` and `workshop-e2e-stack/AGENTS.md`
+**Scope:** allowed to edit `<patrol_test/<group>/*>` (and `workshop-e2e-stack/db/scenarios/*` if needed); **do not edit** `workshop_rest_api` or `flutter-workshop-front/lib/` (if a `Semantics(identifier:)` is missing in the Frontend, stop and report to the coordinator instead of using fragile text selectors).
 **Before starting:** `git fetch && git merge origin/<base>`; resolve conflicts before editing.
-**Suite target:** `e2e-maestro` stack running against `origin/feature/<module-slug>` (already synced with `origin/main` in both API and Frontend).
+**Suite target:** `workshop-e2e-stack` stack running against `origin/feature/<module-slug>` (already synced with `origin/main` in both API and Frontend).
 **Decisions already made:**
 - **New tests (PRD):** `<list critical journeys required by acceptance criteria>`
 - **Impacted groups:** run `bash flutter-workshop-front/scripts/patrol/impacted.sh --base origin/main` and check routes/labels/endpoints changed in the PRD.
-- **Authoring rules:** always use `Semantics(identifier:)` via `patrol_test/support/` helpers (`byId`, `tapId`, `type`, `pick`, `seeValue`); run `bash flutter-workshop-front/scripts/patrol/check-ids.sh` to guarantee zero orphan IDs; restore `proxy-mode.sh pass` if you change proxy mode; inspect failures via `e2e-maestro/scripts/trace.sh` and `e2e-maestro/scripts/api-log.sh`.
+- **Authoring rules:** always use `Semantics(identifier:)` via `patrol_test/support/` helpers (`byId`, `tapId`, `type`, `pick`, `seeValue`); run `bash flutter-workshop-front/scripts/patrol/check-ids.sh` to guarantee zero orphan IDs; restore `proxy-mode.sh pass` if you change proxy mode; inspect failures via `workshop-e2e-stack/scripts/trace.sh` and `workshop-e2e-stack/scripts/api-log.sh`.
 
 ## Impact-Based E2E Groups (Sub-PRs)
 
@@ -20,7 +20,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 ```bash
 # Sub-PR: run only impacted Patrol groups on Linux
 cd flutter-workshop-front
-E2E_DIR=../e2e-maestro bash scripts/patrol/run.sh linux \
+E2E_DIR=../workshop-e2e-stack bash scripts/patrol/run.sh linux \
   $(bash scripts/patrol/impacted.sh --base origin/main)
 
 # Same list from stdin:
@@ -33,7 +33,7 @@ git diff --name-only origin/main...HEAD \
 
 ## Authoring Guidelines
 
-- **Shortest-path setup:** seed fixtures via `e2e-maestro/db/scenarios/*.sh` + `scripts/api.sh` (or SQL) and use the UI only for what is under test.
+- **Shortest-path setup:** seed fixtures via `workshop-e2e-stack/db/scenarios/*.sh` + `scripts/api.sh` (or SQL) and use the UI only for what is under test.
 - **1 file = 1 focused journey:** keep tests isolated and deterministic; reuse `customers_base` when no custom fixture is needed (`seed = none`).
 - **WAHA (`commercial_whatsapp`):** `scripts/patrol/run.sh` automatically manages `waha-group.sh up` / `down` for `commercial_whatsapp`. Never export `E2E_WAHA_SKIP_TEARDOWN_REBOOT=1` on a reused stack where `commercial_offline` or other `noop` groups will run afterward.
 
@@ -49,7 +49,7 @@ git diff --name-only origin/main...HEAD \
 - `dart format --output=none --set-exit-if-changed patrol_test`
 - `flutter analyze patrol_test`
 - `bash scripts/patrol/check-ids.sh && bash scripts/patrol/test-check-ids.sh && bash scripts/patrol/test-impacted.sh`
-- `bash ../e2e-maestro/scripts/doctor.sh`
-- `E2E_DIR=../e2e-maestro bash scripts/patrol/run.sh linux` (full suite for Module close, or impacted groups for sub-PR)
+- `bash ../workshop-e2e-stack/scripts/doctor.sh`
+- `E2E_DIR=../workshop-e2e-stack bash scripts/patrol/run.sh linux` (full suite for Module close, or impacted groups for sub-PR)
 
 **Report:** created/updated tests; files changed; answers to the questions above; static checks and Patrol Linux results; final line `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.
