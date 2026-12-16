@@ -53,7 +53,7 @@ Upon completing execution or review of a Work Item, the Orchestrator posts:
 ### Execution Log
 - **Role:** Execution *(or Review / Spike)*
 - **Harness:** `pi` *(or `claude-code`, `antigravity`)*
-- **Model:** `deepseek v4.1 flash 1017` (`effort: max`)
+- **Model:** `deepseek v4.1 flash 1017` (`thinking: low`)
 - **Branch / PR:** `<branch>` (#<number>)
 - **Summary:** <concise summary of what was delivered or reviewed>
 - **Judgment failures (review):** <failure → root cause> *(or `none`)*
