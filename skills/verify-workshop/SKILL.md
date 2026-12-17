@@ -74,9 +74,15 @@ bash workshop-e2e-stack/scripts/doctor.sh --backend-only    # API + DB only
 - Parallel Linux mode (`--jobs N`, N 1 to 3, after the platform; `--jobs=2` is rejected; `web` and `all` reject N > 1):
   ```bash
   cd flutter-workshop-front
-  E2E_DIR=../workshop-e2e-stack bash scripts/patrol/run.sh linux --jobs 3 [groups...]
+  E2E_DIR=../workshop-e2e-stack bash scripts/patrol/run.sh linux --jobs 3
   ```
-  Use `--jobs 3` for the full suite (about 6 to 7 min with 3 workers vs about 16 min serial); use serial for one group, since a group is never split between workers. Only `db-up.sh` must be up: each worker creates its own API, proxy, database, bucket and KWin, without touching the open stack. Requires 3 GB available memory per worker (`PATROL_SKIP_MEMORY_CHECK=1` skips the check) and one parallel run per user at a time (a second exits 2). The API under test (`API_DIR`, else the open stack's checkout, else the stack default) is printed at start: check it. Logs go to `build/patrol/w<k>/` (deleted at the start of the next `--jobs` run; serial logs stay in `build/patrol/`). Exit status: 0 all passed, 1 a test failed, 2 something could not run (2 wins over 1); interrupted 130/143. Ctrl+C cleans up; after `kill -9` the next `--jobs` run cleans up. See [quickstart](../../../workshop-e2e-stack/docs/quickstart.md) for `worker.sh up|down <k>`, worker database/bucket names, cache cleanup, and stop-command warnings.
+  - Use `--jobs 3` for the full suite (about 6 to 7 min, against about 16 min serial). Use serial for one group: a group is never split between workers.
+  - Only `db-up.sh` must be up. Each worker creates its own API, proxy, database, bucket and KWin; the open stack is not used.
+  - Needs 3 GB of available memory per worker. Only one parallel run per user at a time.
+  - The API under test is `API_DIR`, else the open stack's checkout, else the stack default. It is printed at the start: check it.
+  - Logs: `build/patrol/w<k>/`, deleted by the next `--jobs` run. Exit status: 0 all passed, 1 a test failed, 2 something could not run (2 wins over 1).
+  - Ctrl+C cleans up. After a `kill -9`, the next `--jobs` run does.
+  - See [quickstart](../../../workshop-e2e-stack/docs/quickstart.md) for `worker.sh up|down <k>`, worker database/bucket names, cache cleanup, and stop-command warnings.
 - If you manually change fault proxy mode (`502`, `403html`, `403json`, `refresh400`), always restore:
   ```bash
   bash workshop-e2e-stack/scripts/proxy-mode.sh pass
@@ -124,12 +130,12 @@ Tear down only the processes started by this stack (PID-based scripts; never `pk
 ```bash
 bash workshop-e2e-stack/scripts/proxy-stop.sh
 bash workshop-e2e-stack/scripts/api-stop.sh
-# Shared by the normal stack and every --jobs worker: db-down.sh and stack-down.sh break any stack or parallel run in progress.
+# Only if no other session or parallel run on this host is using the stack:
 bash workshop-e2e-stack/scripts/db-down.sh
 ```
 
 - `proxy-stop.sh` and `api-stop.sh` stop only the component of the current `E2E_RUNS_DIR` stack (normal, or worker `<k>` with its `worker.env` loaded).
 - `worker.sh down <k>` stops only worker `<k>`, its database `workshop_db_w<k>` and its bucket `e2e-photos-patrol-w<k>`.
-- `db-down.sh` removes the shared Postgres/S3 containers, breaking every stack and `--jobs` run. `stack-down.sh` also stops the normal stack and runs `stack-procs.sh kill --all` (which kills worker proxies and Fake WAHAs too). Do not run either during a parallel run. Full table: [quickstart](../../../workshop-e2e-stack/docs/quickstart.md#4-inspeção-e-teardown).
+- `db-down.sh` removes the shared Postgres/S3 containers, breaking every stack and `--jobs` run. `stack-down.sh` also stops the normal stack and runs `stack-procs.sh kill --all` (which kills worker proxies and Fake WAHAs too). Do not run either, or `stack-procs.sh kill`, during a parallel run. Full table: [quickstart](../../../workshop-e2e-stack/docs/quickstart.md#4-inspeção-e-teardown).
 
 After cleanup, verify `portless list` has no leftover routes from your session and that the proof survived (`ls -la "$EVIDENCE_DIR"`).
