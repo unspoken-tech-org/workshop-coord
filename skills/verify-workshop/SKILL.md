@@ -76,7 +76,7 @@ bash workshop-e2e-stack/scripts/doctor.sh --backend-only    # API + DB only
   cd flutter-workshop-front
   E2E_DIR=../workshop-e2e-stack bash scripts/patrol/run.sh linux --jobs 3
   ```
-  - Use `--jobs 3` for the full suite (about 6 to 7 min, against about 16 min serial). Use serial for one group: a group is never split between workers.
+  - Use `--jobs 3` for the full suite (about 6 to 7 min, against about 18 min serial). Use serial for one group: a group is never split between workers.
   - Only `db-up.sh` must be up. Each worker creates its own API, proxy, database, bucket and KWin; the open stack is not used.
   - Needs 3 GB of available memory per worker. Only one parallel run per user at a time.
   - The API under test is `API_DIR`, else the open stack's checkout, else the stack default. It is printed at the start: check it.
