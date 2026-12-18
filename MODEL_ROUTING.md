@@ -4,11 +4,11 @@ Mapping used by the **Orchestrator Agent** when delegating Work Items based on t
 
 | Difficulty (`Estimate`) | Harness / Provider | Model | Effort / Thinking | Plane Label | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`Easy`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: low` | `pi:deepseek-v4.1` | Mechanical tasks, simple CRUD, targeted tweaks (<150 lines, no auth/Flyway/contract/state) |
-| **`Medium`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: high` | `pi:deepseek-v4.1` | Standard features, UI with layout pinned in brief, integrations, tests (higher thinking avoids review rework) |
+| **`Easy`** | `pi` | `opencode-go/deepseek-v4.1-flash` | `thinking: low` | `pi:deepseek-v4.1` | Mechanical tasks, simple CRUD, targeted tweaks (<150 lines, no auth/Flyway/contract/state) |
+| **`Medium`** | `pi` | `opencode-go/deepseek-v4.1-flash` | `thinking: high` | `pi:deepseek-v4.1` | Standard features, UI with layout pinned in brief, integrations, tests (higher thinking avoids review rework) |
 | **`Hard` (bounded scope)** | `claude-code` | `opus 5.5` | `effort: low` | `claude-code:opus-5.5` | Concurrency, async state, widget lifecycles, complex UI/rules with decisions pinned in brief |
 | **`Hard` (architectural / Tier 2 review / escalation)** | `claude-code` | `opus 5.5` | `effort: medium` | `claude-code:opus-5.5` | Open architectural decisions, cross-cutting refactors, destructive migrations, Tier 2 wave review, or escalation after 2 review rounds |
-| **Plane access** | CLI (`scripts/plane.sh`) or subagent (`claude-code` / `pi`) | `haiku 5.5` / `deepseek v4.1 flash 1017` | `thinking: low` (`pi`) | — | Prefer `bash workshop-coord/scripts/plane.sh` for routine reads/transitions/labels/comments; use subagent only for long PRD Pages or bulk creation |
+| **Plane access** | CLI (`scripts/plane.sh`) or subagent (`claude-code` / `pi`) | `haiku 5.5` / `opencode-go/deepseek-v4.1-flash` | `thinking: low` (`pi`) | — | Prefer `bash workshop-coord/scripts/plane.sh` for routine reads/transitions/labels/comments; use subagent only for long PRD Pages or bulk creation |
 | **Orchestration** | `antigravity` | `gemini-4-neon` | — | `antigravity:gemini-4-neon` | Coordination, documentation, Plane decisions, and **trivial review fixes (<20 lines)**; delegates all other Work Items/Spikes by `Estimate` |
 
 ## Usage Rules
@@ -24,7 +24,7 @@ Mapping used by the **Orchestrator Agent** when delegating Work Items based on t
 - **Plane access:** prefer the deterministic CLI `bash workshop-coord/scripts/plane.sh` for single-item reads, `list-ready`, `start`, `set-state`, `add-label`, and `comment` (zero subagent cold start, lean output). Never call the raw Plane MCP directly from the Orchestrator; when MCP is needed (long PRD Pages, bulk Work Item/Module creation, or exploratory queries), delegate in batch to a Plane subagent (`haiku 5.5` or `pi` `thinking: low`).
   - **Subagent reads:** state the question, known IDs, and exact fields to return.
   - **Subagent writes:** list each target (`WORKS-<id>` **and** title) and final text ready to paste; the subagent verifies target before writing, changes nothing else, and reports IDs/failures.
-- **Review fixes:** structural findings on `Easy`/`Medium` items return to `pi` (`deepseek v4.1 flash 1017`, `thinking: high`, max 2 rounds before escalating to `claude-code` / `opus 5.5`). Trivial findings (`<20` lines) are fixed directly by the Orchestrator.
+- **Review fixes:** structural findings on `Easy`/`Medium` items return to `pi` (`opencode-go/deepseek-v4.1-flash`, `thinking: high`, max 2 rounds before escalating to `claude-code` / `opus 5.5`). Trivial findings (`<20` lines) are fixed directly by the Orchestrator.
 - If a listed model is unavailable or out of quota, notify the user before switching.
 - For standalone **code / security reviews** (outside a wave), use `claude-code` / `opus 5.5` (`effort: medium`).
 - **Plane tracking:** subagents include an `## Agent Metadata` block (`Agent: <harness>:<model>` and `Summary: <1-line>`) in the PR body so `plane-close-on-merge.yml` automatically applies the label (creating it if missing), posts the execution summary, and moves the item to `Done` on merge into `feature/**`. For standalone PRs into `main` or manual updates, use `scripts/plane.sh add-label` / `comment`. Naming format: lowercase `<harness>:<model>` without internal date/build suffixes (e.g., `claude-code:haiku-5.5`, `pi:deepseek-v4.1`).
@@ -35,9 +35,9 @@ When the user explicitly requests a shorthand alias (e.g., `"delegue o claude m�
 
 | Alias | Harness / Provider | Model | Effort / Thinking | Plane Label |
 | :--- | :--- | :--- | :--- | :--- |
-| **`pi baixo`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: low` | `pi:deepseek-v4.1` |
-| **`pi médio`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: high` | `pi:deepseek-v4.1` |
-| **`pi alto`** | `pi` | `deepseek v4.1 flash 1017` | `thinking: max` | `pi:deepseek-v4.1` |
+| **`pi baixo`** | `pi` | `opencode-go/deepseek-v4.1-flash` | `thinking: low` | `pi:deepseek-v4.1` |
+| **`pi médio`** | `pi` | `opencode-go/deepseek-v4.1-flash` | `thinking: high` | `pi:deepseek-v4.1` |
+| **`pi alto`** | `pi` | `opencode-go/deepseek-v4.1-flash` | `thinking: max` | `pi:deepseek-v4.1` |
 | **`claude baixo`** | `claude-code` | `haiku 5.5` | default | `claude-code:haiku-5.5` |
 | **`claude médio`** | `claude-code` | `opus 5.5` | `effort: low` | `claude-code:opus-5.5` |
 | **`claude alto`** | `claude-code` | `opus 5.5` | `effort: medium` | `claude-code:opus-5.5` |

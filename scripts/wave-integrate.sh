@@ -20,9 +20,13 @@ case "$cmd" in
     shift 3
     branches=("$@")
 
-    git -C "$repo" fetch --prune --quiet origin
+    git -C "$repo" fetch --prune --quiet origin || true
+    base_ref="origin/$base"
+    if ! git -C "$repo" rev-parse --verify --quiet "$base_ref" >/dev/null; then
+      base_ref="$base"
+    fi
     wt_dir="$(mktemp -d "${TMPDIR:-/tmp}/ws-wave-review-XXXXXX")"
-    git -C "$repo" worktree add --quiet --detach "$wt_dir" "origin/$base"
+    git -C "$repo" worktree add --quiet --detach "$wt_dir" "$base_ref"
 
     for br in "${branches[@]}"; do
       ref="$br"
@@ -30,7 +34,7 @@ case "$cmd" in
         ref="origin/$br"
       fi
       if ! git -C "$wt_dir" merge --no-ff --no-edit "$ref" >/dev/null 2>&1; then
-        echo "CONFLICT: merging '$ref' into origin/$base failed." >&2
+        echo "CONFLICT: merging '$ref' into $base_ref failed." >&2
         git -C "$wt_dir" status --short >&2
         git -C "$wt_dir" merge --abort >/dev/null 2>&1 || true
         git -C "$repo" worktree remove --force "$wt_dir" >/dev/null 2>&1 || true

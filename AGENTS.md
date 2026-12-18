@@ -31,14 +31,14 @@ Entry point for orchestrator agents and multi-repo sessions in `workshop-fe-be`.
 
 ## Read On Demand
 
-Load only the guide needed for the current task:
+Load only the guide needed for the **current phase** (do not preload delegation/git guides during Phase 1 discovery/PRD):
 
 | Before you... | Read |
 | :--- | :--- |
 | create/refine PRDs, split Modules, or manage Plane (`WORKS`) | [PLANE_WORKFLOW.md](./PLANE_WORKFLOW.md) |
-| pick provider/model for a subagent by Estimate | [MODEL_ROUTING.md](./MODEL_ROUTING.md) |
-| write a subagent delegation brief | [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md) & [briefs/](./briefs/) |
-| create branches, open/merge PRs, or run QA/PRD deploys | [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) |
+| pick provider/model for a subagent by Estimate *(after PRD approval)* | [MODEL_ROUTING.md](./MODEL_ROUTING.md) |
+| write a subagent delegation brief *(after PRD approval)* | [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md) & [briefs/](./briefs/) |
+| create branches, open/merge PRs, or run QA/PRD deploys *(after PRD approval)* | [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) |
 | draft a new PRD (`workshop-coord/prds/<slug>/PRD.md` + Plane Page) | [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) |
 | record or supersede a durable architectural decision (ADR) | [ADR_GUIDE.md](./ADR_GUIDE.md) |
 | build a Phase 1 UI HTML mockup (`flutter-workshop-front`) | [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) & [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) |
