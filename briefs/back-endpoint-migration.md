@@ -27,6 +27,13 @@ Copy, fill in `<...>`, and delete what does not apply.
 - <concurrency/error>: <retry or intermediate failure> → <consistent state / rollback>
 - <compatibility>: <client sending/reading previous format> → <continues working>
 
-**Validation:** `./gradlew spotlessApply && ./gradlew check && ./gradlew :apps:api:test :apps:api:integrationTests && bash scripts/lint-openapi.sh --no-export` (the last one lints the routes against `.spectral.yaml`; run it before opening the PR)
+**Validation (focused local; full integration suite runs in PR CI):** `bash scripts/check-local.sh "*<Target>*"` *(auto-runs spotless, unit + `*ArchitectureTest`, and OpenAPI lint on controller/DTO diffs; add `--it "*<Target>IT"` when touching persistence/SQL/Flyway)*
+
+**PR body required block:**
+```markdown
+## Agent Metadata
+- Agent: <harness>:<model>
+- Summary: <1-line summary of what changed>
+```
 
 **Report:** summary of changes; files changed; answers to the questions above; tests (which ones fail without the fix); Flyway migration indicator (`yes: <file>` or `no`); `## E2E impactado`; command outputs; final line `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.
