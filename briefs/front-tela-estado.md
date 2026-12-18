@@ -26,7 +26,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 - *(Mobile UI)* <responsive>: width `360px` + high `textScaleFactor` → no overflow
 - *(Mobile bottom sheet)* <edge-to-edge>: `MediaQuery.viewPadding.bottom > 0` → bottom actions clear the Android navigation bar
 
-**Validation (focused local; full suite runs in PR CI):** `flutter pub get && dart format lib test && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test <changed_tests> test/architecture/architecture_test.dart`
+**Validation (focused local; full suite runs in PR CI):** `bash scripts/check-local.sh <changed_tests>` *(auto-runs `flutter pub get` if needed, `dart format --output=none --set-exit-if-changed`, `flutter analyze`, and `<changed_tests> test/architecture/architecture_test.dart`)*
 
 **PR body required block:**
 ```markdown

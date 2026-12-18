@@ -27,7 +27,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 - <concurrency/error>: <retry or intermediate failure> → <consistent state / rollback>
 - <compatibility>: <client sending/reading previous format> → <continues working>
 
-**Validation (focused local; full integration suite runs in PR CI):** `./gradlew spotlessApply && ./gradlew :apps:api:test --tests "*<Target>*" && ./gradlew :apps:api:test --tests "*ArchitectureTest" && bash scripts/lint-openapi.sh --no-export` *(add `:apps:api:integrationTests --tests "*<Target>IT"` when touching persistence/SQL/Flyway)*
+**Validation (focused local; full integration suite runs in PR CI):** `bash scripts/check-local.sh "*<Target>*"` *(auto-runs spotless, unit + `*ArchitectureTest`, and OpenAPI lint on controller/DTO diffs; add `--it "*<Target>IT"` when touching persistence/SQL/Flyway)*
 
 **PR body required block:**
 ```markdown

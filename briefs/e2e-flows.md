@@ -4,7 +4,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 
 **Goal:** <one sentence> — `WORKS-<id>`
 **Repo:** `flutter-workshop-front` (`patrol_test/`, `scripts/patrol/`) — and `workshop-e2e-stack` (`db/scenarios/`) only if new seed data is required · base `<feature/...>` · PR into `<feature/...>` (never `main`, do not merge)
-**Read first:** `flutter-workshop-front/AGENTS.md` and `workshop-e2e-stack/AGENTS.md`
+**Read first:** `flutter-workshop-front/AGENTS.md`, `flutter-workshop-front/patrol_test/AGENTS.md`, and `workshop-e2e-stack/AGENTS.md`
 **Scope:** allowed to edit `<patrol_test/<group>/*>` (and `workshop-e2e-stack/db/scenarios/*` if needed); **do not edit** `workshop_rest_api` or `flutter-workshop-front/lib/` (if a `Semantics(identifier:)` is missing in the Frontend, stop and report to the coordinator instead of using fragile text selectors).
 **Before starting:** `git fetch && git merge origin/<base>`; resolve conflicts before editing.
 **Suite target:** `workshop-e2e-stack` stack running against `origin/feature/<module-slug>` (already synced with `origin/main` in both API and Frontend).
@@ -33,9 +33,7 @@ git diff --name-only origin/main...HEAD \
 
 ## Authoring Guidelines
 
-- **Shortest-path setup:** seed fixtures via `workshop-e2e-stack/db/scenarios/*.sh` + `scripts/api.sh` (or SQL) and use the UI only for what is under test.
-- **1 file = 1 focused journey:** keep tests isolated and deterministic; reuse `customers_base` when no custom fixture is needed (`seed = none`).
-- **WAHA (`commercial_whatsapp`):** `scripts/patrol/run.sh` automatically manages `waha-group.sh up` / `down` for `commercial_whatsapp`. Never export `E2E_WAHA_SKIP_TEARDOWN_REBOOT=1` on a reused stack where `commercial_offline` or other `noop` groups will run afterward.
+Follow `flutter-workshop-front/patrol_test/AGENTS.md` (helpers `patrol_test/support/`, shortest-path setup via `db/scenarios/*.sh` + `scripts/api.sh`, 1 file = 1 focused journey).
 
 **Questions to answer in the report:**
 - Were all groups flagged by `scripts/patrol/impacted.sh` and PRD contract changes updated?

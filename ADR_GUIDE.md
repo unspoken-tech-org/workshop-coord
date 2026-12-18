@@ -15,10 +15,10 @@ ADRs capture **durable, cross-cutting architectural decisions** that are not obv
 Old ADRs become harmful if agents read superseded rules and apply them to new code. Enforce these four rules strictly:
 
 1. **Mandatory `INDEX.md` (read first):** every `docs/adr/` directory has an `INDEX.md` with two separate tables: **Active (`Accepted`)** at the top, and **Historical (`Superseded` / `Deprecated`)** at the bottom. Agents read `INDEX.md` first — **never blind-glob `docs/adr/*.md`**.
-2. **Same-PR Supersede Rule:** when a new ADR conflicts with or replaces an older ADR, the PR adding the new ADR **must in the same commit**:
-   - change the old ADR's header to `Status: Superseded by [ADR-XXXX](./XXXX-slug.md)`;
-   - insert a top banner on line 1 of the old ADR: `> **SUPERSEDED by ADR-XXXX — do not follow for new code.**`;
-   - move the old ADR from the Active table to the Historical table in `INDEX.md`.
+2. **Same-PR Supersede / Deprecate Rule (enforced by `scripts/check-agents.sh`):**
+   - **Superseded (replaced by a new ADR):** in the same commit that adds `ADR-XXXX`, change the old ADR's header to `Status: Superseded by [ADR-XXXX](./XXXX-slug.md)`, insert `> **SUPERSEDED by ADR-XXXX — do not follow for new code.**` on line 1, and move it from **Active** to **Historical** in `INDEX.md`.
+   - **Deprecated (retired without replacement):** change the header to `Status: Deprecated`, insert `> **DEPRECATED (YYYY-MM-DD) — <1-line reason>. Do not follow for new code.**` on line 1, and move it from **Active** to **Historical** in `INDEX.md`.
+   - Update or remove any direct link to the retired ADR in `AGENTS.md` / `CONVENTIONS.md` in the same PR.
 3. **`origin/main` code always wins:** if an `Accepted` ADR ever contradicts current `main` code or `CONVENTIONS.md`, follow `main` and mark the stale ADR `Deprecated` / `Superseded`.
 4. **On-demand loading only:** never bulk-load ADRs into every brief. Link only the specific active ADR from `AGENTS.md` / `CONVENTIONS.md` or cite it explicitly in the Work Item brief.
 

@@ -26,7 +26,7 @@ Entry point for orchestrator agents and multi-repo sessions in `workshop-fe-be`.
 2. **Context economy:** read only the current task scope. When delegating to subagents, pass only the Work Item, target repo, and relevant PRD excerpt.
 3. **Human gates (`human-gate`):** never proceed without explicit user confirmation on publishing PRDs in Plane, QA sign-offs, merges to `main`/`release/*`, `v*` tags, PRD deploys, or product/visual decisions.
 4. **Plane is the single source of truth:** keep `In Progress`, `Human Gate / Review`, `Done`, and decision comments updated (CI auto-closes sub-PRs and applies `<harness>:<model>` labels on merge into `feature/**`). If a task has no Work Item, ask before creating one. **Never call Plane MCP directly:** use `scripts/plane.sh` for routine reads/updates, and delegate long PRD Pages or bulk creation to a `haiku`/`pi` subagent ([MODEL_ROUTING.md](./MODEL_ROUTING.md)).
-5. **Prefer code over prose:** enforce new guardrails via tests or CI scripts whenever possible; only add text to `AGENTS.md` when automation cannot check it.
+5. **Prefer code over prose (Code-First Filter):** before adding or changing any command or guideline in any `AGENTS.md`, first evaluate whether it can be enforced deterministically (wrapper script, ArchUnit/`architecture_test`, linter, CI check, or PR template) and implement that instead; add prose to `AGENTS.md` only when automation cannot check it ([AGENTS_GUIDE.md](./AGENTS_GUIDE.md)).
 6. **Agent hygiene & secrets:** never commit or log secrets/`.env`, never add README/docs unless requested, never touch unrelated files, and always list commands run and files changed in your summary.
 
 ## Read On Demand

@@ -3,14 +3,18 @@
 Standard for creating or refactoring `AGENTS.md` files across `workshop-fe-be` repositories.
 Automated checks live in [scripts/check-agents.sh](./scripts/check-agents.sh).
 
-## 1. Triage Filter (Before Adding Any Rule)
+## 1. Triage Filter — Mandatory Code-First Gate (Before Adding Any Rule or Command)
 
-Run every candidate rule through these 4 checks in order:
+Whenever a conversation proposes adding or changing a command or guideline in any `AGENTS.md`, **always run this Code-First Filter first** (and tell the user which candidate rules can become deterministic code before writing prose):
 
-1. **Inferable from code or enforceable by machine?** Do **not** put it in `AGENTS.md`. Turn it into an ArchUnit rule, `architecture_test.dart` check, linter rule, or `scripts/check-*.sh` script.
-2. **Applies to more than one repository** (Git, PRs, Plane, deploys, commits, secrets/hygiene)? Put it in `workshop-coord/` and link to it; never duplicate.
-3. **Detailed convention, code example, runbook, long table, or "do not copy" legacy list?** Put it in `CONVENTIONS.md`, `docs/`, or `instructions/` and link it under `## Read On Demand`.
-4. **Silent trap, destructive guardrail, or critical cross-repo contract?** Add it to `## Critical Rules` (1–2 lines per bullet, no prose).
+1. **Enforceable by deterministic code?** Do **not** add prose to `AGENTS.md`. Turn it into:
+   - a wrapper script (`scripts/check-local.sh`, `scripts/check-*.sh`) for command order/flags or env-var traps;
+   - an ArchUnit (`workshop_rest_api`) or `architecture_test.dart` (`flutter-workshop-front`) rule for forbidden code patterns;
+   - a linter / CI workflow check / `.github/pull_request_template.md` block for contracts and PR metadata.
+   Only keep a 1-line command pointer in `AGENTS.md` if the agent needs to know the script exists.
+2. **Applies to more than one repository** (Git, PRs, Plane, deploys, commits, secrets/hygiene)? Put it in `workshop-coord/` (e.g., `GIT_AND_DEPLOY.md`) and link to it; never duplicate across repos.
+3. **Detailed convention, code example, runbook, long table, or subfolder-only rule?** Put it in `CONVENTIONS.md`, a subfolder `AGENTS.md` (e.g., `patrol_test/AGENTS.md`), `docs/`, or `instructions/` and link it under `## Read On Demand`.
+4. **Silent trap, destructive guardrail, or critical cross-repo contract that automation cannot check?** Add it to `## Critical Rules` (1–2 lines per bullet, swap in place when possible to avoid inflating line count).
 
 ## 2. Format & Budget
 
