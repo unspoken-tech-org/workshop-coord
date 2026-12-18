@@ -4,8 +4,8 @@ set -euo pipefail
 # Lean deterministic CLI for Plane (WorkshopEletroluk / WORKS).
 # Avoids spawning LLM subagents for routine Plane reads and state/label/comment updates.
 #
-# Auth: reads PLANE_API_KEY from env, or falls back to ~/.config/workshop/plane.env
-#       (file with `export PLANE_API_KEY=...` or `PLANE_API_KEY=...`, chmod 600).
+# Auth: reads PLANE_PAT (or PLANE_API_KEY) from env, or falls back to ~/.config/workshop/plane.env
+#       (file with `export PLANE_PAT=...` / `PLANE_API_KEY=...`, chmod 600).
 #
 # Usage:
 #   plane.sh item WORKS-12
@@ -16,12 +16,16 @@ set -euo pipefail
 #   plane.sh add-label WORKS-12 "pi:deepseek-v4.1"
 #   plane.sh comment WORKS-12 "text or -"  (reads stdin when '-')
 
+if [[ -z "${PLANE_API_KEY:-}" && -n "${PLANE_PAT:-}" ]]; then
+  export PLANE_API_KEY="$PLANE_PAT"
+fi
+
 CONFIG_FILE="${PLANE_ENV_FILE:-$HOME/.config/workshop/plane.env}"
 if [[ -z "${PLANE_API_KEY:-}" && -f "$CONFIG_FILE" ]]; then
   while IFS= read -r line; do
     line="${line#export }"
-    if [[ "$line" =~ ^PLANE_API_KEY=(.+)$ ]]; then
-      val="${BASH_REMATCH[1]}"
+    if [[ "$line" =~ ^(PLANE_PAT|PLANE_API_KEY)=(.+)$ ]]; then
+      val="${BASH_REMATCH[2]}"
       val="${val%\"}"
       val="${val#\"}"
       val="${val%\'}"
@@ -33,7 +37,7 @@ if [[ -z "${PLANE_API_KEY:-}" && -f "$CONFIG_FILE" ]]; then
 fi
 
 if [[ -z "${PLANE_API_KEY:-}" ]]; then
-  echo "error: PLANE_API_KEY not set. Export it or store PLANE_API_KEY=... in $CONFIG_FILE (chmod 600)." >&2
+  echo "error: PLANE_PAT / PLANE_API_KEY not set. Export PLANE_PAT or store it in $CONFIG_FILE (chmod 600)." >&2
   exit 1
 fi
 
