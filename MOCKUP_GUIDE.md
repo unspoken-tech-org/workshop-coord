@@ -78,7 +78,7 @@ For **modified UI** (and recommended for sibling screens), viewing the real rend
 
 ## 3. Mandatory Validation Before `html_render`
 
-1. Save the HTML in the conversation's `scratch/` directory (never inside Git repositories).
+1. Draft and iterate the HTML in the conversation's `scratch/` directory. Once the user **approves** the mockup for a Module, copy the final HTML to `workshop-coord/prds/<module-slug>/mockup.html` so Thread 2 and frontend subagents can inspect the exact approved layout and copy; remove `mockup.html` upon Module closure.
 2. Run `html_preview` at **Desktop (`width: 728`)** and, when relevant, **Mobile (`width: 390`)**.
 3. **Open the returned PNGs with `read_file`** (and compare against the Step A baseline PNG when available) to visually verify:
    - Material icons loaded properly (no raw ligature text or emojis);

@@ -39,7 +39,8 @@ Load only the guide needed for the current task:
 | pick provider/model for a subagent by Estimate | [MODEL_ROUTING.md](./MODEL_ROUTING.md) |
 | write a subagent delegation brief | [DELEGATION_BRIEF.md](./DELEGATION_BRIEF.md) & [briefs/](./briefs/) |
 | create branches, open/merge PRs, or run QA/PRD deploys | [GIT_AND_DEPLOY.md](./GIT_AND_DEPLOY.md) |
-| draft a new PRD Page in Plane | [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) |
+| draft a new PRD (`workshop-coord/prds/<slug>/PRD.md` + Plane Page) | [PRD_TEMPLATE.md](./PRD_TEMPLATE.md) |
+| record or supersede a durable architectural decision (ADR) | [ADR_GUIDE.md](./ADR_GUIDE.md) |
 | build a Phase 1 UI HTML mockup (`flutter-workshop-front`) | [MOCKUP_GUIDE.md](./MOCKUP_GUIDE.md) & [templates/ws-mockup-kit.html](./templates/ws-mockup-kit.html) |
 | verify real app behavior (launch, doctor, drive, evidence, cleanup) | [skills/verify-workshop/SKILL.md](./skills/verify-workshop/SKILL.md) |
 | create or refactor an `AGENTS.md` | [AGENTS_GUIDE.md](./AGENTS_GUIDE.md) |
