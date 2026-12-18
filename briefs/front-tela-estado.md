@@ -4,7 +4,7 @@ Copy, fill in `<...>`, and delete what does not apply.
 
 **Goal:** <one sentence> — `WORKS-<id>`
 **Repo:** `flutter-workshop-front` · base `<feature/...>` · PR into `<feature/...>` (never `main`, do not merge)
-**Read first:** repo `AGENTS.md`
+**Read first:** repo `AGENTS.md` and `CONVENTIONS.md`
 **Scope:** allowed to edit `<files>`; do not edit `<files>`
 **Before starting:** `git fetch && git merge origin/<base>`; resolve conflicts before editing.
 **Decisions already made:** <architecture/approach>
@@ -26,6 +26,13 @@ Copy, fill in `<...>`, and delete what does not apply.
 - *(Mobile UI)* <responsive>: width `360px` + high `textScaleFactor` → no overflow
 - *(Mobile bottom sheet)* <edge-to-edge>: `MediaQuery.viewPadding.bottom > 0` → bottom actions clear the Android navigation bar
 
-**Validation:** `flutter pub get && dart format lib test && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test`
+**Validation (focused local; full suite runs in PR CI):** `flutter pub get && dart format lib test && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test <changed_tests> test/architecture/architecture_test.dart`
+
+**PR body required block:**
+```markdown
+## Agent Metadata
+- Agent: <harness>:<model>
+- Summary: <1-line summary of what changed>
+```
 
 **Report:** summary of changes; files changed; answers to the questions above; tests (which ones fail without the fix); `## E2E impactado`; command outputs; final line `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.

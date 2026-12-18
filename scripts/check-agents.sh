@@ -109,6 +109,19 @@ for rel in "${CHILD_ROOT_AGENTS[@]}"; do
 done
 
 echo "Checking CLAUDE.md pointers..."
+root_claude="$ROOT_DIR/CLAUDE.md"
+if [[ ! -f "$root_claude" ]]; then
+  echo "FAIL: missing root CLAUDE.md"
+  fail=1
+else
+  root_content="$(tr -d '[:space:]' < "$root_claude")"
+  if [[ "$root_content" != "@AGENTS.md" ]]; then
+    echo "FAIL: root CLAUDE.md must contain '@AGENTS.md' (found: '$root_content')"
+    fail=1
+  else
+    echo "OK:   root CLAUDE.md"
+  fi
+fi
 for repo in "${REPOS[@]}"; do
   claude_file="$ROOT_DIR/$repo/CLAUDE.md"
   if [[ ! -f "$claude_file" ]]; then

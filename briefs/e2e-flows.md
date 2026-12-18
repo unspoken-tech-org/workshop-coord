@@ -52,4 +52,11 @@ git diff --name-only origin/main...HEAD \
 - `bash ../workshop-e2e-stack/scripts/doctor.sh`
 - `E2E_DIR=../workshop-e2e-stack bash scripts/patrol/run.sh linux` (full suite for Module close, or impacted groups for sub-PR)
 
+**PR body required block:**
+```markdown
+## Agent Metadata
+- Agent: <harness>:<model>
+- Summary: <1-line summary of what changed>
+```
+
 **Report:** created/updated tests; files changed; answers to the questions above; static checks and Patrol Linux results; final line `PR <URL>, head <SHA>, checks and reviews <state>, model <harness:model> effort <n>`.

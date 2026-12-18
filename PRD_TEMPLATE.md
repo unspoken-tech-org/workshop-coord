@@ -1,7 +1,12 @@
 # PRD — <Feature / Initiative Title>
 
-- **Plane Module:** `<module-name>`
+> **Phase 0 (before drafting):** run **1 single round of closed questions** with the user to lock down Execution Mode, Platforms, Autonomy/Gates, and any open product/UX decisions before writing the PRD or generating HTML mockups.
+
+- **Plane Module:** `<module-name>` *(or `Standalone`)*
+- **Execution mode:** `Module` (`feature/<slug>`) | `Standalone` (direct PR to `main`)
 - **Affected repositories:** `workshop_rest_api`, `flutter-workshop-front` *(adjust as needed)*
+- **Target platforms:** `API only` | `Desktop` | `Mobile` | `Desktop + Mobile`
+- **Autonomy / Gates:** `Auto through sub-PRs + wave visual check (pause on human-gate only)` | `Pause between waves` *(explicitly state what runs autonomously)*
 - **Status:** Draft | In Review | Approved
 - **Baseline versions:** *(paste the output of `bash workshop-coord/scripts/prd-baseline.sh` — latest tag, commits ahead of it, and the full `origin/main` HEAD SHA the PRD was drafted on, for API and Front; add other affected repos as arguments. Never derive it from the local `main`. Refresh it when the PRD is revalidated before the Work Item breakdown.)*
 
